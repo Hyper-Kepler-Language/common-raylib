@@ -1,0 +1,1471 @@
+// The raw layer of the package `raylib`: what raylib.h declares, as hkl
+// declares it. Written by `hklc bind`: do not change it, run the command again.
+// What programs use is the safe layer, lib.hkl, which is written by hand.
+//
+//   hklc bind ../raylib-src/raylib-6.2/src/raylib.h --link raylib --check
+//
+// C compiler: clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1)
+// Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
+// whether `char` has a sign, the type of an enum and the layout of structs differ
+// between systems, so another one gets raw.hkl made for it (`--target`).
+
+// ----- types -----
+
+public type Vector2 {
+    public float32 x;
+    public float32 y;
+}
+
+extend Vector2 with Zero {
+}
+
+public type Vector3 {
+    public float32 x;
+    public float32 y;
+    public float32 z;
+}
+
+extend Vector3 with Zero {
+}
+
+public type Vector4 {
+    public float32 x;
+    public float32 y;
+    public float32 z;
+    public float32 w;
+}
+
+extend Vector4 with Zero {
+}
+
+public type Matrix {
+    public float32 m0;
+    public float32 m4;
+    public float32 m8;
+    public float32 m12;
+    public float32 m1;
+    public float32 m5;
+    public float32 m9;
+    public float32 m13;
+    public float32 m2;
+    public float32 m6;
+    public float32 m10;
+    public float32 m14;
+    public float32 m3;
+    public float32 m7;
+    public float32 m11;
+    public float32 m15;
+}
+
+extend Matrix with Zero {
+}
+
+public type Color {
+    public uint8 r;
+    public uint8 g;
+    public uint8 b;
+    public uint8 a;
+}
+
+extend Color with Zero {
+}
+
+public type Rectangle {
+    public float32 x;
+    public float32 y;
+    public float32 width;
+    public float32 height;
+}
+
+extend Rectangle with Zero {
+}
+
+public type Image {
+    public ptr<uint8> data;
+    public int32 width;
+    public int32 height;
+    public int32 mipmaps;
+    // C: format
+    public int32 format_;
+}
+
+extend Image with Zero {
+}
+
+public type Texture {
+    public uint32 id;
+    public int32 width;
+    public int32 height;
+    public int32 mipmaps;
+    // C: format
+    public int32 format_;
+}
+
+extend Texture with Zero {
+}
+
+public type RenderTexture {
+    public uint32 id;
+    public Texture texture;
+    public Texture depth;
+}
+
+extend RenderTexture with Zero {
+}
+
+public type NPatchInfo {
+    public Rectangle source;
+    public int32 left;
+    public int32 top;
+    public int32 right;
+    public int32 bottom;
+    public int32 layout;
+}
+
+extend NPatchInfo with Zero {
+}
+
+public type GlyphInfo {
+    public int32 value;
+    public int32 offsetX;
+    public int32 offsetY;
+    public int32 advanceX;
+    public Image image;
+}
+
+extend GlyphInfo with Zero {
+}
+
+public type Font {
+    public int32 baseSize;
+    public int32 glyphCount;
+    public int32 glyphPadding;
+    public Texture2D texture;
+    public ptr<Rectangle> recs;
+    public ptr<GlyphInfo> glyphs;
+}
+
+extend Font with Zero {
+}
+
+public type Camera3D {
+    public Vector3 position;
+    public Vector3 target;
+    public Vector3 up;
+    public float32 fovy;
+    public int32 projection;
+}
+
+extend Camera3D with Zero {
+}
+
+public type Camera2D {
+    public Vector2 offset;
+    public Vector2 target;
+    public float32 rotation;
+    public float32 zoom;
+}
+
+extend Camera2D with Zero {
+}
+
+public type Mesh {
+    public int32 vertexCount;
+    public int32 triangleCount;
+    public ptr<float32> vertices;
+    public ptr<float32> texcoords;
+    public ptr<float32> texcoords2;
+    public ptr<float32> normals;
+    public ptr<float32> tangents;
+    public ptr<uint8> colors;
+    public ptr<uint16> indices;
+    public int32 boneCount;
+    public ptr<uint8> boneIndices;
+    public ptr<float32> boneWeights;
+    public ptr<float32> animVertices;
+    public ptr<float32> animNormals;
+    public uint32 vaoId;
+    public ptr<uint32> vboId;
+}
+
+extend Mesh with Zero {
+}
+
+public type Shader {
+    public uint32 id;
+    public ptr<int32> locs;
+}
+
+extend Shader with Zero {
+}
+
+public type MaterialMap {
+    public Texture2D texture;
+    public Color color;
+    public float32 value;
+}
+
+extend MaterialMap with Zero {
+}
+
+public type Material {
+    public Shader shader;
+    public ptr<MaterialMap> maps;
+    public float32[4] params;
+}
+
+extend Material with Zero {
+}
+
+public type Transform {
+    public Vector3 translation;
+    public Quaternion rotation;
+    public Vector3 scale;
+}
+
+extend Transform with Zero {
+}
+
+public type BoneInfo {
+    public int8[32] name;
+    public int32 parent;
+}
+
+extend BoneInfo with Zero {
+}
+
+public type ModelSkeleton {
+    public uint32 boneCount;
+    public ptr<BoneInfo> bones;
+    public ModelAnimPose bindPose;
+}
+
+extend ModelSkeleton with Zero {
+}
+
+public type Model {
+    public Matrix transform;
+    public int32 meshCount;
+    public int32 materialCount;
+    public ptr<Mesh> meshes;
+    public ptr<Material> materials;
+    public ptr<int32> meshMaterial;
+    public ModelSkeleton skeleton;
+    public ModelAnimPose currentPose;
+    public ptr<Matrix> boneMatrices;
+}
+
+extend Model with Zero {
+}
+
+public type ModelAnimation {
+    public int8[32] name;
+    public uint32 boneCount;
+    public int32 keyframeCount;
+    public ptr<ModelAnimPose> keyframePoses;
+}
+
+extend ModelAnimation with Zero {
+}
+
+public type Ray {
+    public Vector3 position;
+    public Vector3 direction;
+}
+
+extend Ray with Zero {
+}
+
+public type RayCollision {
+    public bool hit;
+    public float32 distance;
+    public Vector3 point;
+    public Vector3 normal;
+}
+
+extend RayCollision with Zero {
+}
+
+public type BoundingBox {
+    public Vector3 min;
+    public Vector3 max;
+}
+
+extend BoundingBox with Zero {
+}
+
+public type Wave {
+    public uint32 frameCount;
+    public uint32 sampleRate;
+    public uint32 sampleSize;
+    public uint32 channels;
+    public ptr<uint8> data;
+}
+
+extend Wave with Zero {
+}
+
+// struct rAudioBuffer, typedef rAudioBuffer
+// C does not show its fields: it is only used through a `ptr`.
+public type RAudioBuffer {
+}
+
+// struct rAudioProcessor, typedef rAudioProcessor
+// C does not show its fields: it is only used through a `ptr`.
+public type RAudioProcessor {
+}
+
+public type AudioStream {
+    public ptr<RAudioBuffer> buffer;
+    public ptr<RAudioProcessor> processor;
+    public uint32 sampleRate;
+    public uint32 sampleSize;
+    public uint32 channels;
+}
+
+extend AudioStream with Zero {
+}
+
+public type Sound {
+    public AudioStream stream;
+    public uint32 frameCount;
+}
+
+extend Sound with Zero {
+}
+
+public type Music {
+    public AudioStream stream;
+    public uint32 frameCount;
+    public bool looping;
+    public int32 ctxType;
+    public ptr<uint8> ctxData;
+}
+
+extend Music with Zero {
+}
+
+public type VrDeviceInfo {
+    public int32 hResolution;
+    public int32 vResolution;
+    public float32 hScreenSize;
+    public float32 vScreenSize;
+    public float32 eyeToScreenDistance;
+    public float32 lensSeparationDistance;
+    public float32 interpupillaryDistance;
+    public float32[4] lensDistortionValues;
+    public float32[4] chromaAbCorrection;
+}
+
+extend VrDeviceInfo with Zero {
+}
+
+public type VrStereoConfig {
+    public Matrix[2] projection;
+    public Matrix[2] viewOffset;
+    public float32[2] leftLensCenter;
+    public float32[2] rightLensCenter;
+    public float32[2] leftScreenCenter;
+    public float32[2] rightScreenCenter;
+    public float32[2] scale;
+    public float32[2] scaleIn;
+}
+
+extend VrStereoConfig with Zero {
+}
+
+public type FilePathList {
+    public uint32 count;
+    public ptr<ptr<uint8>> paths;
+}
+
+extend FilePathList with Zero {
+}
+
+public type AutomationEvent {
+    public uint32 frame;
+    // C: type
+    public uint32 type_;
+    public int32[4] params;
+}
+
+extend AutomationEvent with Zero {
+}
+
+public type AutomationEventList {
+    public uint32 capacity;
+    public uint32 count;
+    public ptr<AutomationEvent> events;
+}
+
+extend AutomationEventList with Zero {
+}
+
+public type ConfigFlags = int32;
+
+public type TraceLogLevel = int32;
+
+public type KeyboardKey = int32;
+
+public type MouseButton = int32;
+
+public type MouseCursor = int32;
+
+public type GamepadButton = int32;
+
+public type GamepadAxis = int32;
+
+public type MaterialMapIndex = int32;
+
+public type ShaderLocationIndex = int32;
+
+public type ShaderUniformDataType = int32;
+
+public type ShaderAttributeDataType = int32;
+
+public type PixelFormat = int32;
+
+public type TextureFilter = int32;
+
+public type TextureWrap = int32;
+
+public type CubemapLayout = int32;
+
+public type FontType = int32;
+
+public type BlendMode = int32;
+
+public type Gesture = int32;
+
+public type CameraMode = int32;
+
+public type CameraProjection = int32;
+
+public type NPatchLayout = int32;
+
+public type Quaternion = Vector4;
+
+public type Texture2D = Texture;
+
+public type TextureCubemap = Texture;
+
+public type RenderTexture2D = RenderTexture;
+
+public type Camera = Camera3D;
+
+public type ModelAnimPose = ptr<Transform>;
+
+// a pointer to a C function that cannot be an `extern function<...>`, a `va_list`,
+// which hkl cannot make: it is a `ptr<uint8>`
+public type TraceLogCallback = ptr<uint8>;
+
+public type LoadFileDataCallback = extern function<ptr<uint8>(copy ptr<uint8>, copy ptr<int32>)>;
+
+public type SaveFileDataCallback = extern function<bool(copy ptr<uint8>, copy ptr<uint8>, copy int32)>;
+
+public type LoadFileTextCallback = extern function<ptr<uint8>(copy ptr<uint8>)>;
+
+public type SaveFileTextCallback = extern function<bool(copy ptr<uint8>, copy ptr<uint8>)>;
+
+public type AudioCallback = extern function<void(copy ptr<uint8>, copy uint32)>;
+
+// ----- constants -----
+
+// ConfigFlags
+public const ConfigFlags flag_vsync_hint = 64;   // FLAG_VSYNC_HINT
+public const ConfigFlags flag_fullscreen_mode = 2;   // FLAG_FULLSCREEN_MODE
+public const ConfigFlags flag_window_resizable = 4;   // FLAG_WINDOW_RESIZABLE
+public const ConfigFlags flag_window_undecorated = 8;   // FLAG_WINDOW_UNDECORATED
+public const ConfigFlags flag_window_hidden = 128;   // FLAG_WINDOW_HIDDEN
+public const ConfigFlags flag_window_minimized = 512;   // FLAG_WINDOW_MINIMIZED
+public const ConfigFlags flag_window_maximized = 1024;   // FLAG_WINDOW_MAXIMIZED
+public const ConfigFlags flag_window_unfocused = 2048;   // FLAG_WINDOW_UNFOCUSED
+public const ConfigFlags flag_window_topmost = 4096;   // FLAG_WINDOW_TOPMOST
+public const ConfigFlags flag_window_always_run = 256;   // FLAG_WINDOW_ALWAYS_RUN
+public const ConfigFlags flag_window_transparent = 16;   // FLAG_WINDOW_TRANSPARENT
+public const ConfigFlags flag_window_highdpi = 8192;   // FLAG_WINDOW_HIGHDPI
+public const ConfigFlags flag_window_mouse_passthrough = 16384;   // FLAG_WINDOW_MOUSE_PASSTHROUGH
+public const ConfigFlags flag_borderless_windowed_mode = 32768;   // FLAG_BORDERLESS_WINDOWED_MODE
+public const ConfigFlags flag_msaa_4x_hint = 32;   // FLAG_MSAA_4X_HINT
+public const ConfigFlags flag_interlaced_hint = 65536;   // FLAG_INTERLACED_HINT
+
+// TraceLogLevel
+public const TraceLogLevel log_all = 0;   // LOG_ALL
+public const TraceLogLevel log_trace = 1;   // LOG_TRACE
+public const TraceLogLevel log_debug = 2;   // LOG_DEBUG
+public const TraceLogLevel log_info = 3;   // LOG_INFO
+public const TraceLogLevel log_warning = 4;   // LOG_WARNING
+public const TraceLogLevel log_error = 5;   // LOG_ERROR
+public const TraceLogLevel log_fatal = 6;   // LOG_FATAL
+public const TraceLogLevel log_none = 7;   // LOG_NONE
+
+// KeyboardKey
+public const KeyboardKey key_null = 0;   // KEY_NULL
+public const KeyboardKey key_apostrophe = 39;   // KEY_APOSTROPHE
+public const KeyboardKey key_comma = 44;   // KEY_COMMA
+public const KeyboardKey key_minus = 45;   // KEY_MINUS
+public const KeyboardKey key_period = 46;   // KEY_PERIOD
+public const KeyboardKey key_slash = 47;   // KEY_SLASH
+public const KeyboardKey key_zero = 48;   // KEY_ZERO
+public const KeyboardKey key_one = 49;   // KEY_ONE
+public const KeyboardKey key_two = 50;   // KEY_TWO
+public const KeyboardKey key_three = 51;   // KEY_THREE
+public const KeyboardKey key_four = 52;   // KEY_FOUR
+public const KeyboardKey key_five = 53;   // KEY_FIVE
+public const KeyboardKey key_six = 54;   // KEY_SIX
+public const KeyboardKey key_seven = 55;   // KEY_SEVEN
+public const KeyboardKey key_eight = 56;   // KEY_EIGHT
+public const KeyboardKey key_nine = 57;   // KEY_NINE
+public const KeyboardKey key_semicolon = 59;   // KEY_SEMICOLON
+public const KeyboardKey key_equal = 61;   // KEY_EQUAL
+public const KeyboardKey key_a = 65;   // KEY_A
+public const KeyboardKey key_b = 66;   // KEY_B
+public const KeyboardKey key_c = 67;   // KEY_C
+public const KeyboardKey key_d = 68;   // KEY_D
+public const KeyboardKey key_e = 69;   // KEY_E
+public const KeyboardKey key_f = 70;   // KEY_F
+public const KeyboardKey key_g = 71;   // KEY_G
+public const KeyboardKey key_h = 72;   // KEY_H
+public const KeyboardKey key_i = 73;   // KEY_I
+public const KeyboardKey key_j = 74;   // KEY_J
+public const KeyboardKey key_k = 75;   // KEY_K
+public const KeyboardKey key_l = 76;   // KEY_L
+public const KeyboardKey key_m = 77;   // KEY_M
+public const KeyboardKey key_n = 78;   // KEY_N
+public const KeyboardKey key_o = 79;   // KEY_O
+public const KeyboardKey key_p = 80;   // KEY_P
+public const KeyboardKey key_q = 81;   // KEY_Q
+public const KeyboardKey key_r = 82;   // KEY_R
+public const KeyboardKey key_s = 83;   // KEY_S
+public const KeyboardKey key_t = 84;   // KEY_T
+public const KeyboardKey key_u = 85;   // KEY_U
+public const KeyboardKey key_v = 86;   // KEY_V
+public const KeyboardKey key_w = 87;   // KEY_W
+public const KeyboardKey key_x = 88;   // KEY_X
+public const KeyboardKey key_y = 89;   // KEY_Y
+public const KeyboardKey key_z = 90;   // KEY_Z
+public const KeyboardKey key_left_bracket = 91;   // KEY_LEFT_BRACKET
+public const KeyboardKey key_backslash = 92;   // KEY_BACKSLASH
+public const KeyboardKey key_right_bracket = 93;   // KEY_RIGHT_BRACKET
+public const KeyboardKey key_grave = 96;   // KEY_GRAVE
+public const KeyboardKey key_space = 32;   // KEY_SPACE
+public const KeyboardKey key_escape = 256;   // KEY_ESCAPE
+public const KeyboardKey key_enter = 257;   // KEY_ENTER
+public const KeyboardKey key_tab = 258;   // KEY_TAB
+public const KeyboardKey key_backspace = 259;   // KEY_BACKSPACE
+public const KeyboardKey key_insert = 260;   // KEY_INSERT
+public const KeyboardKey key_delete = 261;   // KEY_DELETE
+public const KeyboardKey key_right = 262;   // KEY_RIGHT
+public const KeyboardKey key_left = 263;   // KEY_LEFT
+public const KeyboardKey key_down = 264;   // KEY_DOWN
+public const KeyboardKey key_up = 265;   // KEY_UP
+public const KeyboardKey key_page_up = 266;   // KEY_PAGE_UP
+public const KeyboardKey key_page_down = 267;   // KEY_PAGE_DOWN
+public const KeyboardKey key_home = 268;   // KEY_HOME
+public const KeyboardKey key_end = 269;   // KEY_END
+public const KeyboardKey key_caps_lock = 280;   // KEY_CAPS_LOCK
+public const KeyboardKey key_scroll_lock = 281;   // KEY_SCROLL_LOCK
+public const KeyboardKey key_num_lock = 282;   // KEY_NUM_LOCK
+public const KeyboardKey key_print_screen = 283;   // KEY_PRINT_SCREEN
+public const KeyboardKey key_pause = 284;   // KEY_PAUSE
+public const KeyboardKey key_f1 = 290;   // KEY_F1
+public const KeyboardKey key_f2 = 291;   // KEY_F2
+public const KeyboardKey key_f3 = 292;   // KEY_F3
+public const KeyboardKey key_f4 = 293;   // KEY_F4
+public const KeyboardKey key_f5 = 294;   // KEY_F5
+public const KeyboardKey key_f6 = 295;   // KEY_F6
+public const KeyboardKey key_f7 = 296;   // KEY_F7
+public const KeyboardKey key_f8 = 297;   // KEY_F8
+public const KeyboardKey key_f9 = 298;   // KEY_F9
+public const KeyboardKey key_f10 = 299;   // KEY_F10
+public const KeyboardKey key_f11 = 300;   // KEY_F11
+public const KeyboardKey key_f12 = 301;   // KEY_F12
+public const KeyboardKey key_left_shift = 340;   // KEY_LEFT_SHIFT
+public const KeyboardKey key_left_control = 341;   // KEY_LEFT_CONTROL
+public const KeyboardKey key_left_alt = 342;   // KEY_LEFT_ALT
+public const KeyboardKey key_left_super = 343;   // KEY_LEFT_SUPER
+public const KeyboardKey key_right_shift = 344;   // KEY_RIGHT_SHIFT
+public const KeyboardKey key_right_control = 345;   // KEY_RIGHT_CONTROL
+public const KeyboardKey key_right_alt = 346;   // KEY_RIGHT_ALT
+public const KeyboardKey key_right_super = 347;   // KEY_RIGHT_SUPER
+public const KeyboardKey key_kb_menu = 348;   // KEY_KB_MENU
+public const KeyboardKey key_kp_0 = 320;   // KEY_KP_0
+public const KeyboardKey key_kp_1 = 321;   // KEY_KP_1
+public const KeyboardKey key_kp_2 = 322;   // KEY_KP_2
+public const KeyboardKey key_kp_3 = 323;   // KEY_KP_3
+public const KeyboardKey key_kp_4 = 324;   // KEY_KP_4
+public const KeyboardKey key_kp_5 = 325;   // KEY_KP_5
+public const KeyboardKey key_kp_6 = 326;   // KEY_KP_6
+public const KeyboardKey key_kp_7 = 327;   // KEY_KP_7
+public const KeyboardKey key_kp_8 = 328;   // KEY_KP_8
+public const KeyboardKey key_kp_9 = 329;   // KEY_KP_9
+public const KeyboardKey key_kp_decimal = 330;   // KEY_KP_DECIMAL
+public const KeyboardKey key_kp_divide = 331;   // KEY_KP_DIVIDE
+public const KeyboardKey key_kp_multiply = 332;   // KEY_KP_MULTIPLY
+public const KeyboardKey key_kp_subtract = 333;   // KEY_KP_SUBTRACT
+public const KeyboardKey key_kp_add = 334;   // KEY_KP_ADD
+public const KeyboardKey key_kp_enter = 335;   // KEY_KP_ENTER
+public const KeyboardKey key_kp_equal = 336;   // KEY_KP_EQUAL
+public const KeyboardKey key_back = 4;   // KEY_BACK
+public const KeyboardKey key_menu = 5;   // KEY_MENU
+public const KeyboardKey key_volume_up = 24;   // KEY_VOLUME_UP
+public const KeyboardKey key_volume_down = 25;   // KEY_VOLUME_DOWN
+
+// MouseButton
+public const MouseButton mouse_button_left = 0;   // MOUSE_BUTTON_LEFT
+public const MouseButton mouse_button_right = 1;   // MOUSE_BUTTON_RIGHT
+public const MouseButton mouse_button_middle = 2;   // MOUSE_BUTTON_MIDDLE
+public const MouseButton mouse_button_side = 3;   // MOUSE_BUTTON_SIDE
+public const MouseButton mouse_button_extra = 4;   // MOUSE_BUTTON_EXTRA
+public const MouseButton mouse_button_forward = 5;   // MOUSE_BUTTON_FORWARD
+public const MouseButton mouse_button_back = 6;   // MOUSE_BUTTON_BACK
+
+// MouseCursor
+public const MouseCursor mouse_cursor_default = 0;   // MOUSE_CURSOR_DEFAULT
+public const MouseCursor mouse_cursor_arrow = 1;   // MOUSE_CURSOR_ARROW
+public const MouseCursor mouse_cursor_ibeam = 2;   // MOUSE_CURSOR_IBEAM
+public const MouseCursor mouse_cursor_crosshair = 3;   // MOUSE_CURSOR_CROSSHAIR
+public const MouseCursor mouse_cursor_pointing_hand = 4;   // MOUSE_CURSOR_POINTING_HAND
+public const MouseCursor mouse_cursor_resize_ew = 5;   // MOUSE_CURSOR_RESIZE_EW
+public const MouseCursor mouse_cursor_resize_ns = 6;   // MOUSE_CURSOR_RESIZE_NS
+public const MouseCursor mouse_cursor_resize_nwse = 7;   // MOUSE_CURSOR_RESIZE_NWSE
+public const MouseCursor mouse_cursor_resize_nesw = 8;   // MOUSE_CURSOR_RESIZE_NESW
+public const MouseCursor mouse_cursor_resize_all = 9;   // MOUSE_CURSOR_RESIZE_ALL
+public const MouseCursor mouse_cursor_not_allowed = 10;   // MOUSE_CURSOR_NOT_ALLOWED
+
+// GamepadButton
+public const GamepadButton gamepad_button_unknown = 0;   // GAMEPAD_BUTTON_UNKNOWN
+public const GamepadButton gamepad_button_left_face_up = 1;   // GAMEPAD_BUTTON_LEFT_FACE_UP
+public const GamepadButton gamepad_button_left_face_right = 2;   // GAMEPAD_BUTTON_LEFT_FACE_RIGHT
+public const GamepadButton gamepad_button_left_face_down = 3;   // GAMEPAD_BUTTON_LEFT_FACE_DOWN
+public const GamepadButton gamepad_button_left_face_left = 4;   // GAMEPAD_BUTTON_LEFT_FACE_LEFT
+public const GamepadButton gamepad_button_right_face_up = 5;   // GAMEPAD_BUTTON_RIGHT_FACE_UP
+public const GamepadButton gamepad_button_right_face_right = 6;   // GAMEPAD_BUTTON_RIGHT_FACE_RIGHT
+public const GamepadButton gamepad_button_right_face_down = 7;   // GAMEPAD_BUTTON_RIGHT_FACE_DOWN
+public const GamepadButton gamepad_button_right_face_left = 8;   // GAMEPAD_BUTTON_RIGHT_FACE_LEFT
+public const GamepadButton gamepad_button_left_trigger_1 = 9;   // GAMEPAD_BUTTON_LEFT_TRIGGER_1
+public const GamepadButton gamepad_button_left_trigger_2 = 10;   // GAMEPAD_BUTTON_LEFT_TRIGGER_2
+public const GamepadButton gamepad_button_right_trigger_1 = 11;   // GAMEPAD_BUTTON_RIGHT_TRIGGER_1
+public const GamepadButton gamepad_button_right_trigger_2 = 12;   // GAMEPAD_BUTTON_RIGHT_TRIGGER_2
+public const GamepadButton gamepad_button_middle_left = 13;   // GAMEPAD_BUTTON_MIDDLE_LEFT
+public const GamepadButton gamepad_button_middle = 14;   // GAMEPAD_BUTTON_MIDDLE
+public const GamepadButton gamepad_button_middle_right = 15;   // GAMEPAD_BUTTON_MIDDLE_RIGHT
+public const GamepadButton gamepad_button_left_thumb = 16;   // GAMEPAD_BUTTON_LEFT_THUMB
+public const GamepadButton gamepad_button_right_thumb = 17;   // GAMEPAD_BUTTON_RIGHT_THUMB
+
+// GamepadAxis
+public const GamepadAxis gamepad_axis_left_x = 0;   // GAMEPAD_AXIS_LEFT_X
+public const GamepadAxis gamepad_axis_left_y = 1;   // GAMEPAD_AXIS_LEFT_Y
+public const GamepadAxis gamepad_axis_right_x = 2;   // GAMEPAD_AXIS_RIGHT_X
+public const GamepadAxis gamepad_axis_right_y = 3;   // GAMEPAD_AXIS_RIGHT_Y
+public const GamepadAxis gamepad_axis_left_trigger = 4;   // GAMEPAD_AXIS_LEFT_TRIGGER
+public const GamepadAxis gamepad_axis_right_trigger = 5;   // GAMEPAD_AXIS_RIGHT_TRIGGER
+
+// MaterialMapIndex
+public const MaterialMapIndex material_map_albedo = 0;   // MATERIAL_MAP_ALBEDO
+public const MaterialMapIndex material_map_metalness = 1;   // MATERIAL_MAP_METALNESS
+public const MaterialMapIndex material_map_normal = 2;   // MATERIAL_MAP_NORMAL
+public const MaterialMapIndex material_map_roughness = 3;   // MATERIAL_MAP_ROUGHNESS
+public const MaterialMapIndex material_map_occlusion = 4;   // MATERIAL_MAP_OCCLUSION
+public const MaterialMapIndex material_map_emission = 5;   // MATERIAL_MAP_EMISSION
+public const MaterialMapIndex material_map_height = 6;   // MATERIAL_MAP_HEIGHT
+public const MaterialMapIndex material_map_cubemap = 7;   // MATERIAL_MAP_CUBEMAP
+public const MaterialMapIndex material_map_irradiance = 8;   // MATERIAL_MAP_IRRADIANCE
+public const MaterialMapIndex material_map_prefilter = 9;   // MATERIAL_MAP_PREFILTER
+public const MaterialMapIndex material_map_brdf = 10;   // MATERIAL_MAP_BRDF
+
+// ShaderLocationIndex
+public const ShaderLocationIndex shader_loc_vertex_position = 0;   // SHADER_LOC_VERTEX_POSITION
+public const ShaderLocationIndex shader_loc_vertex_texcoord01 = 1;   // SHADER_LOC_VERTEX_TEXCOORD01
+public const ShaderLocationIndex shader_loc_vertex_texcoord02 = 2;   // SHADER_LOC_VERTEX_TEXCOORD02
+public const ShaderLocationIndex shader_loc_vertex_normal = 3;   // SHADER_LOC_VERTEX_NORMAL
+public const ShaderLocationIndex shader_loc_vertex_tangent = 4;   // SHADER_LOC_VERTEX_TANGENT
+public const ShaderLocationIndex shader_loc_vertex_color = 5;   // SHADER_LOC_VERTEX_COLOR
+public const ShaderLocationIndex shader_loc_matrix_mvp = 6;   // SHADER_LOC_MATRIX_MVP
+public const ShaderLocationIndex shader_loc_matrix_view = 7;   // SHADER_LOC_MATRIX_VIEW
+public const ShaderLocationIndex shader_loc_matrix_projection = 8;   // SHADER_LOC_MATRIX_PROJECTION
+public const ShaderLocationIndex shader_loc_matrix_model = 9;   // SHADER_LOC_MATRIX_MODEL
+public const ShaderLocationIndex shader_loc_matrix_normal = 10;   // SHADER_LOC_MATRIX_NORMAL
+public const ShaderLocationIndex shader_loc_vector_view = 11;   // SHADER_LOC_VECTOR_VIEW
+public const ShaderLocationIndex shader_loc_color_diffuse = 12;   // SHADER_LOC_COLOR_DIFFUSE
+public const ShaderLocationIndex shader_loc_color_specular = 13;   // SHADER_LOC_COLOR_SPECULAR
+public const ShaderLocationIndex shader_loc_color_ambient = 14;   // SHADER_LOC_COLOR_AMBIENT
+public const ShaderLocationIndex shader_loc_map_albedo = 15;   // SHADER_LOC_MAP_ALBEDO
+public const ShaderLocationIndex shader_loc_map_metalness = 16;   // SHADER_LOC_MAP_METALNESS
+public const ShaderLocationIndex shader_loc_map_normal = 17;   // SHADER_LOC_MAP_NORMAL
+public const ShaderLocationIndex shader_loc_map_roughness = 18;   // SHADER_LOC_MAP_ROUGHNESS
+public const ShaderLocationIndex shader_loc_map_occlusion = 19;   // SHADER_LOC_MAP_OCCLUSION
+public const ShaderLocationIndex shader_loc_map_emission = 20;   // SHADER_LOC_MAP_EMISSION
+public const ShaderLocationIndex shader_loc_map_height = 21;   // SHADER_LOC_MAP_HEIGHT
+public const ShaderLocationIndex shader_loc_map_cubemap = 22;   // SHADER_LOC_MAP_CUBEMAP
+public const ShaderLocationIndex shader_loc_map_irradiance = 23;   // SHADER_LOC_MAP_IRRADIANCE
+public const ShaderLocationIndex shader_loc_map_prefilter = 24;   // SHADER_LOC_MAP_PREFILTER
+public const ShaderLocationIndex shader_loc_map_brdf = 25;   // SHADER_LOC_MAP_BRDF
+public const ShaderLocationIndex shader_loc_vertex_boneids = 26;   // SHADER_LOC_VERTEX_BONEIDS
+public const ShaderLocationIndex shader_loc_vertex_boneweights = 27;   // SHADER_LOC_VERTEX_BONEWEIGHTS
+public const ShaderLocationIndex shader_loc_matrix_bonetransforms = 28;   // SHADER_LOC_MATRIX_BONETRANSFORMS
+public const ShaderLocationIndex shader_loc_vertex_instancetransform = 29;   // SHADER_LOC_VERTEX_INSTANCETRANSFORM
+
+// ShaderUniformDataType
+public const ShaderUniformDataType shader_uniform_float = 0;   // SHADER_UNIFORM_FLOAT
+public const ShaderUniformDataType shader_uniform_vec2 = 1;   // SHADER_UNIFORM_VEC2
+public const ShaderUniformDataType shader_uniform_vec3 = 2;   // SHADER_UNIFORM_VEC3
+public const ShaderUniformDataType shader_uniform_vec4 = 3;   // SHADER_UNIFORM_VEC4
+public const ShaderUniformDataType shader_uniform_int = 4;   // SHADER_UNIFORM_INT
+public const ShaderUniformDataType shader_uniform_ivec2 = 5;   // SHADER_UNIFORM_IVEC2
+public const ShaderUniformDataType shader_uniform_ivec3 = 6;   // SHADER_UNIFORM_IVEC3
+public const ShaderUniformDataType shader_uniform_ivec4 = 7;   // SHADER_UNIFORM_IVEC4
+public const ShaderUniformDataType shader_uniform_uint = 8;   // SHADER_UNIFORM_UINT
+public const ShaderUniformDataType shader_uniform_uivec2 = 9;   // SHADER_UNIFORM_UIVEC2
+public const ShaderUniformDataType shader_uniform_uivec3 = 10;   // SHADER_UNIFORM_UIVEC3
+public const ShaderUniformDataType shader_uniform_uivec4 = 11;   // SHADER_UNIFORM_UIVEC4
+public const ShaderUniformDataType shader_uniform_sampler2d = 12;   // SHADER_UNIFORM_SAMPLER2D
+
+// ShaderAttributeDataType
+public const ShaderAttributeDataType shader_attrib_float = 0;   // SHADER_ATTRIB_FLOAT
+public const ShaderAttributeDataType shader_attrib_vec2 = 1;   // SHADER_ATTRIB_VEC2
+public const ShaderAttributeDataType shader_attrib_vec3 = 2;   // SHADER_ATTRIB_VEC3
+public const ShaderAttributeDataType shader_attrib_vec4 = 3;   // SHADER_ATTRIB_VEC4
+
+// PixelFormat
+public const PixelFormat pixelformat_uncompressed_grayscale = 1;   // PIXELFORMAT_UNCOMPRESSED_GRAYSCALE
+public const PixelFormat pixelformat_uncompressed_gray_alpha = 2;   // PIXELFORMAT_UNCOMPRESSED_GRAY_ALPHA
+public const PixelFormat pixelformat_uncompressed_r5g6b5 = 3;   // PIXELFORMAT_UNCOMPRESSED_R5G6B5
+public const PixelFormat pixelformat_uncompressed_r8g8b8 = 4;   // PIXELFORMAT_UNCOMPRESSED_R8G8B8
+public const PixelFormat pixelformat_uncompressed_r5g5b5a1 = 5;   // PIXELFORMAT_UNCOMPRESSED_R5G5B5A1
+public const PixelFormat pixelformat_uncompressed_r4g4b4a4 = 6;   // PIXELFORMAT_UNCOMPRESSED_R4G4B4A4
+public const PixelFormat pixelformat_uncompressed_r8g8b8a8 = 7;   // PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+public const PixelFormat pixelformat_uncompressed_r32 = 8;   // PIXELFORMAT_UNCOMPRESSED_R32
+public const PixelFormat pixelformat_uncompressed_r32g32b32 = 9;   // PIXELFORMAT_UNCOMPRESSED_R32G32B32
+public const PixelFormat pixelformat_uncompressed_r32g32b32a32 = 10;   // PIXELFORMAT_UNCOMPRESSED_R32G32B32A32
+public const PixelFormat pixelformat_uncompressed_r16 = 11;   // PIXELFORMAT_UNCOMPRESSED_R16
+public const PixelFormat pixelformat_uncompressed_r16g16b16 = 12;   // PIXELFORMAT_UNCOMPRESSED_R16G16B16
+public const PixelFormat pixelformat_uncompressed_r16g16b16a16 = 13;   // PIXELFORMAT_UNCOMPRESSED_R16G16B16A16
+public const PixelFormat pixelformat_compressed_dxt1_rgb = 14;   // PIXELFORMAT_COMPRESSED_DXT1_RGB
+public const PixelFormat pixelformat_compressed_dxt1_rgba = 15;   // PIXELFORMAT_COMPRESSED_DXT1_RGBA
+public const PixelFormat pixelformat_compressed_dxt3_rgba = 16;   // PIXELFORMAT_COMPRESSED_DXT3_RGBA
+public const PixelFormat pixelformat_compressed_dxt5_rgba = 17;   // PIXELFORMAT_COMPRESSED_DXT5_RGBA
+public const PixelFormat pixelformat_compressed_etc1_rgb = 18;   // PIXELFORMAT_COMPRESSED_ETC1_RGB
+public const PixelFormat pixelformat_compressed_etc2_rgb = 19;   // PIXELFORMAT_COMPRESSED_ETC2_RGB
+public const PixelFormat pixelformat_compressed_etc2_eac_rgba = 20;   // PIXELFORMAT_COMPRESSED_ETC2_EAC_RGBA
+public const PixelFormat pixelformat_compressed_pvrt_rgb = 21;   // PIXELFORMAT_COMPRESSED_PVRT_RGB
+public const PixelFormat pixelformat_compressed_pvrt_rgba = 22;   // PIXELFORMAT_COMPRESSED_PVRT_RGBA
+public const PixelFormat pixelformat_compressed_astc_4x4_RGBA = 23;   // PIXELFORMAT_COMPRESSED_ASTC_4x4_RGBA
+public const PixelFormat pixelformat_compressed_astc_8x8_RGBA = 24;   // PIXELFORMAT_COMPRESSED_ASTC_8x8_RGBA
+
+// TextureFilter
+public const TextureFilter texture_filter_point = 0;   // TEXTURE_FILTER_POINT
+public const TextureFilter texture_filter_bilinear = 1;   // TEXTURE_FILTER_BILINEAR
+public const TextureFilter texture_filter_trilinear = 2;   // TEXTURE_FILTER_TRILINEAR
+public const TextureFilter texture_filter_anisotropic_4x = 3;   // TEXTURE_FILTER_ANISOTROPIC_4X
+public const TextureFilter texture_filter_anisotropic_8x = 4;   // TEXTURE_FILTER_ANISOTROPIC_8X
+public const TextureFilter texture_filter_anisotropic_16x = 5;   // TEXTURE_FILTER_ANISOTROPIC_16X
+
+// TextureWrap
+public const TextureWrap texture_wrap_repeat = 0;   // TEXTURE_WRAP_REPEAT
+public const TextureWrap texture_wrap_clamp = 1;   // TEXTURE_WRAP_CLAMP
+public const TextureWrap texture_wrap_mirror_repeat = 2;   // TEXTURE_WRAP_MIRROR_REPEAT
+public const TextureWrap texture_wrap_mirror_clamp = 3;   // TEXTURE_WRAP_MIRROR_CLAMP
+
+// CubemapLayout
+public const CubemapLayout cubemap_layout_auto_detect = 0;   // CUBEMAP_LAYOUT_AUTO_DETECT
+public const CubemapLayout cubemap_layout_line_vertical = 1;   // CUBEMAP_LAYOUT_LINE_VERTICAL
+public const CubemapLayout cubemap_layout_line_horizontal = 2;   // CUBEMAP_LAYOUT_LINE_HORIZONTAL
+public const CubemapLayout cubemap_layout_cross_three_by_four = 3;   // CUBEMAP_LAYOUT_CROSS_THREE_BY_FOUR
+public const CubemapLayout cubemap_layout_cross_four_by_three = 4;   // CUBEMAP_LAYOUT_CROSS_FOUR_BY_THREE
+
+// FontType
+public const FontType font_default = 0;   // FONT_DEFAULT
+public const FontType font_bitmap = 1;   // FONT_BITMAP
+public const FontType font_sdf = 2;   // FONT_SDF
+
+// BlendMode
+public const BlendMode blend_alpha = 0;   // BLEND_ALPHA
+public const BlendMode blend_additive = 1;   // BLEND_ADDITIVE
+public const BlendMode blend_multiplied = 2;   // BLEND_MULTIPLIED
+public const BlendMode blend_add_colors = 3;   // BLEND_ADD_COLORS
+public const BlendMode blend_subtract_colors = 4;   // BLEND_SUBTRACT_COLORS
+public const BlendMode blend_alpha_premultiply = 5;   // BLEND_ALPHA_PREMULTIPLY
+public const BlendMode blend_custom = 6;   // BLEND_CUSTOM
+public const BlendMode blend_custom_separate = 7;   // BLEND_CUSTOM_SEPARATE
+
+// Gesture
+public const Gesture gesture_none = 0;   // GESTURE_NONE
+public const Gesture gesture_tap = 1;   // GESTURE_TAP
+public const Gesture gesture_doubletap = 2;   // GESTURE_DOUBLETAP
+public const Gesture gesture_hold = 4;   // GESTURE_HOLD
+public const Gesture gesture_drag = 8;   // GESTURE_DRAG
+public const Gesture gesture_swipe_right = 16;   // GESTURE_SWIPE_RIGHT
+public const Gesture gesture_swipe_left = 32;   // GESTURE_SWIPE_LEFT
+public const Gesture gesture_swipe_up = 64;   // GESTURE_SWIPE_UP
+public const Gesture gesture_swipe_down = 128;   // GESTURE_SWIPE_DOWN
+public const Gesture gesture_pinch_in = 256;   // GESTURE_PINCH_IN
+public const Gesture gesture_pinch_out = 512;   // GESTURE_PINCH_OUT
+
+// CameraMode
+public const CameraMode camera_custom = 0;   // CAMERA_CUSTOM
+public const CameraMode camera_free = 1;   // CAMERA_FREE
+public const CameraMode camera_orbital = 2;   // CAMERA_ORBITAL
+public const CameraMode camera_first_person = 3;   // CAMERA_FIRST_PERSON
+public const CameraMode camera_third_person = 4;   // CAMERA_THIRD_PERSON
+
+// CameraProjection
+public const CameraProjection camera_perspective = 0;   // CAMERA_PERSPECTIVE
+public const CameraProjection camera_orthographic = 1;   // CAMERA_ORTHOGRAPHIC
+
+// NPatchLayout
+public const NPatchLayout npatch_nine_patch = 0;   // NPATCH_NINE_PATCH
+public const NPatchLayout npatch_three_patch_vertical = 1;   // NPATCH_THREE_PATCH_VERTICAL
+public const NPatchLayout npatch_three_patch_horizontal = 2;   // NPATCH_THREE_PATCH_HORIZONTAL
+
+// The macros of C whose values are numbers, texts, or numbers as pointers.
+public const int32 raylib_version_major = 6;   // RAYLIB_VERSION_MAJOR
+public const int32 raylib_version_minor = 2;   // RAYLIB_VERSION_MINOR
+public const int32 raylib_version_patch = 0;   // RAYLIB_VERSION_PATCH
+public const str raylib_version = "6.2";   // RAYLIB_VERSION
+public const float32 pi = 3.14159274;   // PI
+public const float32 deg2rad = 0.017453293;   // DEG2RAD
+public const float32 rad2deg = 57.29577793714917;   // RAD2DEG
+public const int32 mouse_left_button = 0;   // MOUSE_LEFT_BUTTON
+public const int32 mouse_right_button = 1;   // MOUSE_RIGHT_BUTTON
+public const int32 mouse_middle_button = 2;   // MOUSE_MIDDLE_BUTTON
+public const int32 material_map_diffuse = 0;   // MATERIAL_MAP_DIFFUSE
+public const int32 material_map_specular = 1;   // MATERIAL_MAP_SPECULAR
+public const int32 shader_loc_map_diffuse = 15;   // SHADER_LOC_MAP_DIFFUSE
+public const int32 shader_loc_map_specular = 16;   // SHADER_LOC_MAP_SPECULAR
+
+// ----- functions -----
+
+public extern "C" {
+    void initWindow(copy int32 width, copy int32 height, copy ptr<uint8> title) as "InitWindow";
+    void closeWindow() as "CloseWindow";
+    bool windowShouldClose() as "WindowShouldClose";
+    bool isWindowReady() as "IsWindowReady";
+    bool isWindowFullscreen() as "IsWindowFullscreen";
+    bool isWindowHidden() as "IsWindowHidden";
+    bool isWindowMinimized() as "IsWindowMinimized";
+    bool isWindowMaximized() as "IsWindowMaximized";
+    bool isWindowFocused() as "IsWindowFocused";
+    bool isWindowResized() as "IsWindowResized";
+    bool isWindowState(copy uint32 flag) as "IsWindowState";
+    void setWindowState(copy uint32 flags) as "SetWindowState";
+    void clearWindowState(copy uint32 flags) as "ClearWindowState";
+    void toggleFullscreen() as "ToggleFullscreen";
+    void toggleBorderlessWindowed() as "ToggleBorderlessWindowed";
+    void maximizeWindow() as "MaximizeWindow";
+    void minimizeWindow() as "MinimizeWindow";
+    void restoreWindow() as "RestoreWindow";
+    void setWindowIcon(copy Image image) as "SetWindowIcon";
+    void setWindowIcons(copy ptr<Image> images, copy int32 count) as "SetWindowIcons";
+    void setWindowTitle(copy ptr<uint8> title) as "SetWindowTitle";
+    void setWindowPosition(copy int32 x, copy int32 y) as "SetWindowPosition";
+    void setWindowMonitor(copy int32 monitor) as "SetWindowMonitor";
+    void setWindowMinSize(copy int32 width, copy int32 height) as "SetWindowMinSize";
+    void setWindowMaxSize(copy int32 width, copy int32 height) as "SetWindowMaxSize";
+    void setWindowSize(copy int32 width, copy int32 height) as "SetWindowSize";
+    void setWindowOpacity(copy float32 opacity) as "SetWindowOpacity";
+    void setWindowFocused() as "SetWindowFocused";
+    ptr<uint8> getWindowHandle() as "GetWindowHandle";
+    int32 getScreenWidth() as "GetScreenWidth";
+    int32 getScreenHeight() as "GetScreenHeight";
+    int32 getRenderWidth() as "GetRenderWidth";
+    int32 getRenderHeight() as "GetRenderHeight";
+    int32 getMonitorCount() as "GetMonitorCount";
+    int32 getCurrentMonitor() as "GetCurrentMonitor";
+    Vector2 getMonitorPosition(copy int32 monitor) as "GetMonitorPosition";
+    int32 getMonitorWidth(copy int32 monitor) as "GetMonitorWidth";
+    int32 getMonitorHeight(copy int32 monitor) as "GetMonitorHeight";
+    int32 getMonitorPhysicalWidth(copy int32 monitor) as "GetMonitorPhysicalWidth";
+    int32 getMonitorPhysicalHeight(copy int32 monitor) as "GetMonitorPhysicalHeight";
+    int32 getMonitorRefreshRate(copy int32 monitor) as "GetMonitorRefreshRate";
+    Vector2 getWindowPosition() as "GetWindowPosition";
+    Vector2 getWindowScaleDPI() as "GetWindowScaleDPI";
+    ptr<uint8> getMonitorName(copy int32 monitor) as "GetMonitorName";
+    void setClipboardText(copy ptr<uint8> text) as "SetClipboardText";
+    ptr<uint8> getClipboardText() as "GetClipboardText";
+    Image getClipboardImage() as "GetClipboardImage";
+    void enableEventWaiting() as "EnableEventWaiting";
+    void disableEventWaiting() as "DisableEventWaiting";
+    void showCursor() as "ShowCursor";
+    void hideCursor() as "HideCursor";
+    bool isCursorHidden() as "IsCursorHidden";
+    void enableCursor() as "EnableCursor";
+    void disableCursor() as "DisableCursor";
+    bool isCursorOnScreen() as "IsCursorOnScreen";
+    void clearBackground(copy Color color) as "ClearBackground";
+    void beginDrawing() as "BeginDrawing";
+    void endDrawing() as "EndDrawing";
+    void beginMode2D(copy Camera2D camera) as "BeginMode2D";
+    void endMode2D() as "EndMode2D";
+    void beginMode3D(copy Camera3D camera) as "BeginMode3D";
+    void endMode3D() as "EndMode3D";
+    void beginTextureMode(copy RenderTexture2D target) as "BeginTextureMode";
+    void endTextureMode() as "EndTextureMode";
+    void beginShaderMode(copy Shader shader) as "BeginShaderMode";
+    void endShaderMode() as "EndShaderMode";
+    void beginBlendMode(copy int32 mode_) as "BeginBlendMode";
+    void endBlendMode() as "EndBlendMode";
+    void beginScissorMode(copy int32 x, copy int32 y, copy int32 width, copy int32 height) as "BeginScissorMode";
+    void endScissorMode() as "EndScissorMode";
+    void beginVrStereoMode(copy VrStereoConfig config) as "BeginVrStereoMode";
+    void endVrStereoMode() as "EndVrStereoMode";
+    VrStereoConfig loadVrStereoConfig(copy VrDeviceInfo device) as "LoadVrStereoConfig";
+    void unloadVrStereoConfig(copy VrStereoConfig config) as "UnloadVrStereoConfig";
+    Shader loadShader(copy ptr<uint8> vsFileName, copy ptr<uint8> fsFileName) as "LoadShader";
+    Shader loadShaderFromMemory(copy ptr<uint8> vsCode, copy ptr<uint8> fsCode) as "LoadShaderFromMemory";
+    bool isShaderValid(copy Shader shader) as "IsShaderValid";
+    int32 getShaderLocation(copy Shader shader, copy ptr<uint8> uniformName) as "GetShaderLocation";
+    int32 getShaderLocationAttrib(copy Shader shader, copy ptr<uint8> attribName) as "GetShaderLocationAttrib";
+    void setShaderValue(copy Shader shader, copy int32 locIndex, copy ptr<uint8> value, copy int32 uniformType) as "SetShaderValue";
+    void setShaderValueV(copy Shader shader, copy int32 locIndex, copy ptr<uint8> value, copy int32 uniformType, copy int32 count) as "SetShaderValueV";
+    void setShaderValueMatrix(copy Shader shader, copy int32 locIndex, copy Matrix mat) as "SetShaderValueMatrix";
+    void setShaderValueTexture(copy Shader shader, copy int32 locIndex, copy Texture2D texture) as "SetShaderValueTexture";
+    void unloadShader(copy Shader shader) as "UnloadShader";
+    Ray getScreenToWorldRay(copy Vector2 position, copy Camera camera) as "GetScreenToWorldRay";
+    Ray getScreenToWorldRayEx(copy Vector2 position, copy Camera camera, copy int32 width, copy int32 height) as "GetScreenToWorldRayEx";
+    Vector2 getWorldToScreen(copy Vector3 position, copy Camera camera) as "GetWorldToScreen";
+    Vector2 getWorldToScreenEx(copy Vector3 position, copy Camera camera, copy int32 width, copy int32 height) as "GetWorldToScreenEx";
+    Vector2 getWorldToScreen2D(copy Vector2 position, copy Camera2D camera) as "GetWorldToScreen2D";
+    Vector2 getScreenToWorld2D(copy Vector2 position, copy Camera2D camera) as "GetScreenToWorld2D";
+    Matrix getCameraMatrix(copy Camera camera) as "GetCameraMatrix";
+    Matrix getCameraMatrix2D(copy Camera2D camera) as "GetCameraMatrix2D";
+    void setTargetFPS(copy int32 fps) as "SetTargetFPS";
+    float32 getFrameTime() as "GetFrameTime";
+    float64 getTime() as "GetTime";
+    int32 getFPS() as "GetFPS";
+    void swapScreenBuffer() as "SwapScreenBuffer";
+    void pollInputEvents() as "PollInputEvents";
+    void waitTime(copy float64 seconds) as "WaitTime";
+    void setRandomSeed(copy uint32 seed) as "SetRandomSeed";
+    int32 getRandomValue(copy int32 min, copy int32 max) as "GetRandomValue";
+    ptr<int32> loadRandomSequence(copy uint32 count, copy int32 min, copy int32 max) as "LoadRandomSequence";
+    void unloadRandomSequence(copy ptr<int32> sequence) as "UnloadRandomSequence";
+    void takeScreenshot(copy ptr<uint8> fileName) as "TakeScreenshot";
+    void setConfigFlags(copy uint32 flags) as "SetConfigFlags";
+    void openURL(copy ptr<uint8> url) as "OpenURL";
+    void setTraceLogLevel(copy int32 logLevel) as "SetTraceLogLevel";
+    void traceLog(copy int32 logLevel, copy ptr<uint8> text, ...) as "TraceLog";
+    // a pointer to a C function that cannot be an `extern function<...>`, a `va_list`,
+    // which hkl cannot make: it is a `ptr<uint8>`
+    void setTraceLogCallback(copy TraceLogCallback callback) as "SetTraceLogCallback";
+    ptr<uint8> memAlloc(copy uint32 size) as "MemAlloc";
+    ptr<uint8> memRealloc(copy ptr<uint8> ptr_, copy uint32 size) as "MemRealloc";
+    void memFree(copy ptr<uint8> ptr_) as "MemFree";
+    ptr<uint8> loadFileData(copy ptr<uint8> fileName, copy ptr<int32> dataSize) as "LoadFileData";
+    void unloadFileData(copy ptr<uint8> data) as "UnloadFileData";
+    bool saveFileData(copy ptr<uint8> fileName, copy ptr<uint8> data, copy int32 dataSize) as "SaveFileData";
+    bool exportDataAsCode(copy ptr<uint8> data, copy int32 dataSize, copy ptr<uint8> fileName) as "ExportDataAsCode";
+    ptr<uint8> loadFileText(copy ptr<uint8> fileName) as "LoadFileText";
+    void unloadFileText(copy ptr<uint8> text) as "UnloadFileText";
+    bool saveFileText(copy ptr<uint8> fileName, copy ptr<uint8> text) as "SaveFileText";
+    void setLoadFileDataCallback(copy LoadFileDataCallback callback) as "SetLoadFileDataCallback";
+    void setSaveFileDataCallback(copy SaveFileDataCallback callback) as "SetSaveFileDataCallback";
+    void setLoadFileTextCallback(copy LoadFileTextCallback callback) as "SetLoadFileTextCallback";
+    void setSaveFileTextCallback(copy SaveFileTextCallback callback) as "SetSaveFileTextCallback";
+    int32 fileRename(copy ptr<uint8> fileName, copy ptr<uint8> fileRename) as "FileRename";
+    int32 fileRemove(copy ptr<uint8> fileName) as "FileRemove";
+    int32 fileCopy(copy ptr<uint8> srcPath, copy ptr<uint8> dstPath) as "FileCopy";
+    int32 fileMove(copy ptr<uint8> srcPath, copy ptr<uint8> dstPath) as "FileMove";
+    int32 fileTextReplace(copy ptr<uint8> fileName, copy ptr<uint8> search, copy ptr<uint8> replacement) as "FileTextReplace";
+    int32 fileTextFindIndex(copy ptr<uint8> fileName, copy ptr<uint8> search) as "FileTextFindIndex";
+    bool fileExists(copy ptr<uint8> fileName) as "FileExists";
+    bool directoryExists(copy ptr<uint8> dirPath) as "DirectoryExists";
+    bool isFileExtension(copy ptr<uint8> fileName, copy ptr<uint8> ext) as "IsFileExtension";
+    bool isFileHidden(copy ptr<uint8> filePath) as "IsFileHidden";
+    int32 getFileLength(copy ptr<uint8> fileName) as "GetFileLength";
+    int32 getFileModTime(copy ptr<uint8> fileName) as "GetFileModTime";
+    ptr<uint8> getFileExtension(copy ptr<uint8> fileName) as "GetFileExtension";
+    ptr<uint8> getFileName(copy ptr<uint8> filePath) as "GetFileName";
+    ptr<uint8> getFileNameWithoutExt(copy ptr<uint8> filePath) as "GetFileNameWithoutExt";
+    ptr<uint8> getDirectoryPath(copy ptr<uint8> filePath) as "GetDirectoryPath";
+    ptr<uint8> getPrevDirectoryPath(copy ptr<uint8> dirPath) as "GetPrevDirectoryPath";
+    ptr<uint8> getWorkingDirectory() as "GetWorkingDirectory";
+    ptr<uint8> getApplicationDirectory() as "GetApplicationDirectory";
+    int32 makeDirectory(copy ptr<uint8> dirPath) as "MakeDirectory";
+    int32 changeDirectory(copy ptr<uint8> dirPath) as "ChangeDirectory";
+    bool isPathFile(copy ptr<uint8> path) as "IsPathFile";
+    bool isPathDirectory(copy ptr<uint8> path) as "IsPathDirectory";
+    bool isPathAbsolute(copy ptr<uint8> path) as "IsPathAbsolute";
+    bool isFileNameValid(copy ptr<uint8> fileName) as "IsFileNameValid";
+    FilePathList loadDirectoryFiles(copy ptr<uint8> dirPath) as "LoadDirectoryFiles";
+    FilePathList loadDirectoryFilesEx(copy ptr<uint8> basePath, copy ptr<uint8> filter, copy bool scanSubdirs) as "LoadDirectoryFilesEx";
+    void unloadDirectoryFiles(copy FilePathList files) as "UnloadDirectoryFiles";
+    bool isFileDropped() as "IsFileDropped";
+    FilePathList loadDroppedFiles() as "LoadDroppedFiles";
+    void unloadDroppedFiles(copy FilePathList files) as "UnloadDroppedFiles";
+    uint32 getDirectoryFileCount(copy ptr<uint8> dirPath) as "GetDirectoryFileCount";
+    uint32 getDirectoryFileCountEx(copy ptr<uint8> basePath, copy ptr<uint8> filter, copy bool scanSubdirs) as "GetDirectoryFileCountEx";
+    ptr<uint8> compressData(copy ptr<uint8> data, copy int32 dataSize, copy ptr<int32> compDataSize) as "CompressData";
+    ptr<uint8> decompressData(copy ptr<uint8> compData, copy int32 compDataSize, copy ptr<int32> dataSize) as "DecompressData";
+    ptr<uint8> encodeDataBase64(copy ptr<uint8> data, copy int32 dataSize, copy ptr<int32> outputSize) as "EncodeDataBase64";
+    ptr<uint8> decodeDataBase64(copy ptr<uint8> text, copy ptr<int32> outputSize) as "DecodeDataBase64";
+    uint32 computeCRC32(copy ptr<uint8> data, copy int32 dataSize) as "ComputeCRC32";
+    ptr<uint32> computeMD5(copy ptr<uint8> data, copy int32 dataSize) as "ComputeMD5";
+    ptr<uint32> computeSHA1(copy ptr<uint8> data, copy int32 dataSize) as "ComputeSHA1";
+    ptr<uint32> computeSHA256(copy ptr<uint8> data, copy int32 dataSize) as "ComputeSHA256";
+    AutomationEventList loadAutomationEventList(copy ptr<uint8> fileName) as "LoadAutomationEventList";
+    void unloadAutomationEventList(copy AutomationEventList list) as "UnloadAutomationEventList";
+    bool exportAutomationEventList(copy AutomationEventList list, copy ptr<uint8> fileName) as "ExportAutomationEventList";
+    void setAutomationEventList(copy ptr<AutomationEventList> list) as "SetAutomationEventList";
+    void setAutomationEventBaseFrame(copy int32 frame) as "SetAutomationEventBaseFrame";
+    void startAutomationEventRecording() as "StartAutomationEventRecording";
+    void stopAutomationEventRecording() as "StopAutomationEventRecording";
+    void playAutomationEvent(copy AutomationEvent event) as "PlayAutomationEvent";
+    bool isKeyPressed(copy int32 key) as "IsKeyPressed";
+    bool isKeyPressedRepeat(copy int32 key) as "IsKeyPressedRepeat";
+    bool isKeyDown(copy int32 key) as "IsKeyDown";
+    bool isKeyReleased(copy int32 key) as "IsKeyReleased";
+    bool isKeyUp(copy int32 key) as "IsKeyUp";
+    int32 getKeyPressed() as "GetKeyPressed";
+    int32 getCharPressed() as "GetCharPressed";
+    ptr<uint8> getKeyName(copy int32 key) as "GetKeyName";
+    void setExitKey(copy int32 key) as "SetExitKey";
+    bool isGamepadAvailable(copy int32 gamepad) as "IsGamepadAvailable";
+    ptr<uint8> getGamepadName(copy int32 gamepad) as "GetGamepadName";
+    bool isGamepadButtonPressed(copy int32 gamepad, copy int32 button) as "IsGamepadButtonPressed";
+    bool isGamepadButtonDown(copy int32 gamepad, copy int32 button) as "IsGamepadButtonDown";
+    bool isGamepadButtonReleased(copy int32 gamepad, copy int32 button) as "IsGamepadButtonReleased";
+    bool isGamepadButtonUp(copy int32 gamepad, copy int32 button) as "IsGamepadButtonUp";
+    int32 getGamepadButtonPressed() as "GetGamepadButtonPressed";
+    int32 getGamepadAxisCount(copy int32 gamepad) as "GetGamepadAxisCount";
+    float32 getGamepadAxisMovement(copy int32 gamepad, copy int32 axis) as "GetGamepadAxisMovement";
+    int32 setGamepadMappings(copy ptr<uint8> mappings) as "SetGamepadMappings";
+    void setGamepadVibration(copy int32 gamepad, copy float32 leftMotor, copy float32 rightMotor, copy float32 duration) as "SetGamepadVibration";
+    bool isMouseButtonPressed(copy int32 button) as "IsMouseButtonPressed";
+    bool isMouseButtonDown(copy int32 button) as "IsMouseButtonDown";
+    bool isMouseButtonReleased(copy int32 button) as "IsMouseButtonReleased";
+    bool isMouseButtonUp(copy int32 button) as "IsMouseButtonUp";
+    int32 getMouseX() as "GetMouseX";
+    int32 getMouseY() as "GetMouseY";
+    Vector2 getMousePosition() as "GetMousePosition";
+    Vector2 getMouseDelta() as "GetMouseDelta";
+    void setMousePosition(copy int32 x, copy int32 y) as "SetMousePosition";
+    void setMouseOffset(copy int32 offsetX, copy int32 offsetY) as "SetMouseOffset";
+    void setMouseScale(copy float32 scaleX, copy float32 scaleY) as "SetMouseScale";
+    float32 getMouseWheelMove() as "GetMouseWheelMove";
+    Vector2 getMouseWheelMoveV() as "GetMouseWheelMoveV";
+    void setMouseCursor(copy int32 cursor) as "SetMouseCursor";
+    int32 getTouchX() as "GetTouchX";
+    int32 getTouchY() as "GetTouchY";
+    Vector2 getTouchPosition(copy int32 index) as "GetTouchPosition";
+    int32 getTouchPointId(copy int32 index) as "GetTouchPointId";
+    int32 getTouchPointCount() as "GetTouchPointCount";
+    void setGesturesEnabled(copy uint32 flags) as "SetGesturesEnabled";
+    bool isGestureDetected(copy uint32 gesture) as "IsGestureDetected";
+    int32 getGestureDetected() as "GetGestureDetected";
+    float32 getGestureHoldDuration() as "GetGestureHoldDuration";
+    Vector2 getGestureDragVector() as "GetGestureDragVector";
+    float32 getGestureDragAngle() as "GetGestureDragAngle";
+    Vector2 getGesturePinchVector() as "GetGesturePinchVector";
+    float32 getGesturePinchAngle() as "GetGesturePinchAngle";
+    void updateCamera(copy ptr<Camera> camera, copy int32 mode_) as "UpdateCamera";
+    void updateCameraPro(copy ptr<Camera> camera, copy Vector3 movement, copy Vector3 rotation, copy float32 zoom) as "UpdateCameraPro";
+    void setShapesTexture(copy Texture2D texture, copy Rectangle rec) as "SetShapesTexture";
+    Texture2D getShapesTexture() as "GetShapesTexture";
+    Rectangle getShapesTextureRectangle() as "GetShapesTextureRectangle";
+    void drawPixel(copy int32 posX, copy int32 posY, copy Color color) as "DrawPixel";
+    void drawPixelV(copy Vector2 position, copy Color color) as "DrawPixelV";
+    void drawLine(copy int32 startPosX, copy int32 startPosY, copy int32 endPosX, copy int32 endPosY, copy Color color) as "DrawLine";
+    void drawLineV(copy Vector2 startPos, copy Vector2 endPos, copy Color color) as "DrawLineV";
+    void drawLineEx(copy Vector2 startPos, copy Vector2 endPos, copy float32 thick, copy Color color) as "DrawLineEx";
+    void drawLineStrip(copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "DrawLineStrip";
+    void drawLineBezier(copy Vector2 startPos, copy Vector2 endPos, copy float32 thick, copy Color color) as "DrawLineBezier";
+    void drawLineDashed(copy Vector2 startPos, copy Vector2 endPos, copy int32 dashSize, copy int32 spaceSize, copy Color color) as "DrawLineDashed";
+    void drawTriangle(copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color color) as "DrawTriangle";
+    void drawTriangleGradient(copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color c1, copy Color c2, copy Color c3) as "DrawTriangleGradient";
+    void drawTriangleLines(copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color color) as "DrawTriangleLines";
+    void drawTriangleLinesEx(copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy float32 thick, copy Color color) as "DrawTriangleLinesEx";
+    void drawTriangleFan(copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "DrawTriangleFan";
+    void drawTriangleStrip(copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "DrawTriangleStrip";
+    void drawRectangle(copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color color) as "DrawRectangle";
+    void drawRectangleV(copy Vector2 position, copy Vector2 size, copy Color color) as "DrawRectangleV";
+    void drawRectangleRec(copy Rectangle rec, copy Color color) as "DrawRectangleRec";
+    void drawRectanglePro(copy Rectangle rec, copy Vector2 origin, copy float32 rotation, copy Color color) as "DrawRectanglePro";
+    void drawRectangleGradientV(copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color top, copy Color bottom) as "DrawRectangleGradientV";
+    void drawRectangleGradientH(copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color left, copy Color right) as "DrawRectangleGradientH";
+    void drawRectangleGradientEx(copy Rectangle rec, copy Color col1, copy Color col2, copy Color col3, copy Color col4) as "DrawRectangleGradientEx";
+    void drawRectangleLines(copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color color) as "DrawRectangleLines";
+    void drawRectangleLinesEx(copy Rectangle rec, copy float32 thick, copy Color color) as "DrawRectangleLinesEx";
+    void drawRectangleRounded(copy Rectangle rec, copy float32 roundness, copy int32 segments, copy Color color) as "DrawRectangleRounded";
+    void drawRectangleRoundedLines(copy Rectangle rec, copy float32 roundness, copy int32 segments, copy Color color) as "DrawRectangleRoundedLines";
+    void drawRectangleRoundedLinesEx(copy Rectangle rec, copy float32 roundness, copy int32 segments, copy float32 thick, copy Color color) as "DrawRectangleRoundedLinesEx";
+    void drawPoly(copy Vector2 center, copy int32 sides, copy float32 radius, copy float32 rotation, copy Color color) as "DrawPoly";
+    void drawPolyLines(copy Vector2 center, copy int32 sides, copy float32 radius, copy float32 rotation, copy Color color) as "DrawPolyLines";
+    void drawPolyLinesEx(copy Vector2 center, copy int32 sides, copy float32 radius, copy float32 rotation, copy float32 thick, copy Color color) as "DrawPolyLinesEx";
+    void drawCircle(copy int32 centerX, copy int32 centerY, copy float32 radius, copy Color color) as "DrawCircle";
+    void drawCircleV(copy Vector2 center, copy float32 radius, copy Color color) as "DrawCircleV";
+    void drawCircleGradient(copy Vector2 center, copy float32 radius, copy Color inner, copy Color outer) as "DrawCircleGradient";
+    void drawCircleSector(copy Vector2 center, copy float32 radius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy Color color) as "DrawCircleSector";
+    void drawCircleSectorLines(copy Vector2 center, copy float32 radius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy Color color) as "DrawCircleSectorLines";
+    void drawCircleSectorLinesEx(copy Vector2 center, copy float32 radius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy float32 thick, copy Color color) as "DrawCircleSectorLinesEx";
+    void drawCircleLines(copy int32 centerX, copy int32 centerY, copy float32 radius, copy Color color) as "DrawCircleLines";
+    void drawCircleLinesV(copy Vector2 center, copy float32 radius, copy Color color) as "DrawCircleLinesV";
+    void drawCircleLinesEx(copy Vector2 center, copy float32 radius, copy float32 thick, copy Color color) as "DrawCircleLinesEx";
+    void drawEllipse(copy int32 centerX, copy int32 centerY, copy float32 radiusH, copy float32 radiusV, copy Color color) as "DrawEllipse";
+    void drawEllipseV(copy Vector2 center, copy float32 radiusH, copy float32 radiusV, copy Color color) as "DrawEllipseV";
+    void drawEllipseLines(copy int32 centerX, copy int32 centerY, copy float32 radiusH, copy float32 radiusV, copy Color color) as "DrawEllipseLines";
+    void drawEllipseLinesV(copy Vector2 center, copy float32 radiusH, copy float32 radiusV, copy Color color) as "DrawEllipseLinesV";
+    void drawEllipseLinesEx(copy Vector2 center, copy float32 radiusH, copy float32 radiusV, copy float32 thick, copy Color color) as "DrawEllipseLinesEx";
+    void drawRing(copy Vector2 center, copy float32 innerRadius, copy float32 outerRadius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy Color color) as "DrawRing";
+    void drawRingLines(copy Vector2 center, copy float32 innerRadius, copy float32 outerRadius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy Color color) as "DrawRingLines";
+    void drawRingLinesEx(copy Vector2 center, copy float32 innerRadius, copy float32 outerRadius, copy float32 startAngle, copy float32 endAngle, copy int32 segments, copy float32 thick, copy Color color) as "DrawRingLinesEx";
+    void drawSplineLinear(copy ptr<Vector2> points, copy int32 pointCount, copy float32 thick, copy Color color) as "DrawSplineLinear";
+    void drawSplineBasis(copy ptr<Vector2> points, copy int32 pointCount, copy float32 thick, copy Color color) as "DrawSplineBasis";
+    void drawSplineCatmullRom(copy ptr<Vector2> points, copy int32 pointCount, copy float32 thick, copy Color color) as "DrawSplineCatmullRom";
+    void drawSplineBezierQuadratic(copy ptr<Vector2> points, copy int32 pointCount, copy float32 thick, copy Color color) as "DrawSplineBezierQuadratic";
+    void drawSplineBezierCubic(copy ptr<Vector2> points, copy int32 pointCount, copy float32 thick, copy Color color) as "DrawSplineBezierCubic";
+    void drawSplineSegmentLinear(copy Vector2 p1, copy Vector2 p2, copy float32 thick, copy Color color) as "DrawSplineSegmentLinear";
+    void drawSplineSegmentBasis(copy Vector2 p1, copy Vector2 p2, copy Vector2 p3, copy Vector2 p4, copy float32 thick, copy Color color) as "DrawSplineSegmentBasis";
+    void drawSplineSegmentCatmullRom(copy Vector2 p1, copy Vector2 p2, copy Vector2 p3, copy Vector2 p4, copy float32 thick, copy Color color) as "DrawSplineSegmentCatmullRom";
+    void drawSplineSegmentBezierQuadratic(copy Vector2 p1, copy Vector2 c2, copy Vector2 p3, copy float32 thick, copy Color color) as "DrawSplineSegmentBezierQuadratic";
+    void drawSplineSegmentBezierCubic(copy Vector2 p1, copy Vector2 c2, copy Vector2 c3, copy Vector2 p4, copy float32 thick, copy Color color) as "DrawSplineSegmentBezierCubic";
+    Vector2 getSplinePointLinear(copy Vector2 startPos, copy Vector2 endPos, copy float32 t) as "GetSplinePointLinear";
+    Vector2 getSplinePointBasis(copy Vector2 p1, copy Vector2 p2, copy Vector2 p3, copy Vector2 p4, copy float32 t) as "GetSplinePointBasis";
+    Vector2 getSplinePointCatmullRom(copy Vector2 p1, copy Vector2 p2, copy Vector2 p3, copy Vector2 p4, copy float32 t) as "GetSplinePointCatmullRom";
+    Vector2 getSplinePointBezierQuadratic(copy Vector2 p1, copy Vector2 c2, copy Vector2 p3, copy float32 t) as "GetSplinePointBezierQuadratic";
+    Vector2 getSplinePointBezierCubic(copy Vector2 p1, copy Vector2 c2, copy Vector2 c3, copy Vector2 p4, copy float32 t) as "GetSplinePointBezierCubic";
+    bool checkCollisionRecs(copy Rectangle rec1, copy Rectangle rec2) as "CheckCollisionRecs";
+    bool checkCollisionCircles(copy Vector2 center1, copy float32 radius1, copy Vector2 center2, copy float32 radius2) as "CheckCollisionCircles";
+    bool checkCollisionCircleRec(copy Vector2 center, copy float32 radius, copy Rectangle rec) as "CheckCollisionCircleRec";
+    bool checkCollisionCircleLine(copy Vector2 center, copy float32 radius, copy Vector2 p1, copy Vector2 p2) as "CheckCollisionCircleLine";
+    bool checkCollisionPointRec(copy Vector2 point, copy Rectangle rec) as "CheckCollisionPointRec";
+    bool checkCollisionPointCircle(copy Vector2 point, copy Vector2 center, copy float32 radius) as "CheckCollisionPointCircle";
+    bool checkCollisionPointTriangle(copy Vector2 point, copy Vector2 p1, copy Vector2 p2, copy Vector2 p3) as "CheckCollisionPointTriangle";
+    bool checkCollisionPointLine(copy Vector2 point, copy Vector2 p1, copy Vector2 p2, copy int32 threshold) as "CheckCollisionPointLine";
+    bool checkCollisionPointPoly(copy Vector2 point, copy ptr<Vector2> points, copy int32 pointCount) as "CheckCollisionPointPoly";
+    bool checkCollisionLines(copy Vector2 startPos1, copy Vector2 endPos1, copy Vector2 startPos2, copy Vector2 endPos2, copy ptr<Vector2> collisionPoint) as "CheckCollisionLines";
+    Rectangle getCollisionRec(copy Rectangle rec1, copy Rectangle rec2) as "GetCollisionRec";
+    Image loadImage(copy ptr<uint8> fileName) as "LoadImage";
+    Image loadImageRaw(copy ptr<uint8> fileName, copy int32 width, copy int32 height, copy int32 format_, copy int32 headerSize) as "LoadImageRaw";
+    Image loadImageAnim(copy ptr<uint8> fileName, copy ptr<int32> frames) as "LoadImageAnim";
+    Image loadImageAnimFromMemory(copy ptr<uint8> fileType, copy ptr<uint8> fileData, copy int32 dataSize, copy ptr<int32> frames) as "LoadImageAnimFromMemory";
+    Image loadImageFromMemory(copy ptr<uint8> fileType, copy ptr<uint8> fileData, copy int32 dataSize) as "LoadImageFromMemory";
+    Image loadImageFromTexture(copy Texture2D texture) as "LoadImageFromTexture";
+    Image loadImageFromScreen() as "LoadImageFromScreen";
+    bool isImageValid(copy Image image) as "IsImageValid";
+    void unloadImage(copy Image image) as "UnloadImage";
+    bool exportImage(copy Image image, copy ptr<uint8> fileName) as "ExportImage";
+    ptr<uint8> exportImageToMemory(copy Image image, copy ptr<uint8> fileType, copy ptr<int32> fileSize) as "ExportImageToMemory";
+    bool exportImageAsCode(copy Image image, copy ptr<uint8> fileName) as "ExportImageAsCode";
+    Image genImageColor(copy int32 width, copy int32 height, copy Color color) as "GenImageColor";
+    Image genImageGradientLinear(copy int32 width, copy int32 height, copy int32 direction, copy Color start, copy Color end) as "GenImageGradientLinear";
+    Image genImageGradientRadial(copy int32 width, copy int32 height, copy float32 density, copy Color inner, copy Color outer) as "GenImageGradientRadial";
+    Image genImageGradientSquare(copy int32 width, copy int32 height, copy float32 density, copy Color inner, copy Color outer) as "GenImageGradientSquare";
+    Image genImageChecked(copy int32 width, copy int32 height, copy int32 checksX, copy int32 checksY, copy Color col1, copy Color col2) as "GenImageChecked";
+    Image genImageWhiteNoise(copy int32 width, copy int32 height, copy float32 factor) as "GenImageWhiteNoise";
+    Image genImagePerlinNoise(copy int32 width, copy int32 height, copy int32 offsetX, copy int32 offsetY, copy float32 scale) as "GenImagePerlinNoise";
+    Image genImageCellular(copy int32 width, copy int32 height, copy int32 tileSize) as "GenImageCellular";
+    Image genImageText(copy int32 width, copy int32 height, copy ptr<uint8> text) as "GenImageText";
+    Image imageCopy(copy Image image) as "ImageCopy";
+    Image imageFromImage(copy Image image, copy Rectangle rec) as "ImageFromImage";
+    Image imageFromChannel(copy Image image, copy int32 selectedChannel) as "ImageFromChannel";
+    Image imageText(copy ptr<uint8> text, copy int32 fontSize, copy Color color) as "ImageText";
+    Image imageTextEx(copy Font font, copy ptr<uint8> text, copy float32 fontSize, copy float32 spacing, copy Color tint) as "ImageTextEx";
+    void imageFormat(copy ptr<Image> image, copy int32 newFormat) as "ImageFormat";
+    void imageToPOT(copy ptr<Image> image, copy Color fill) as "ImageToPOT";
+    void imageCrop(copy ptr<Image> image, copy Rectangle crop) as "ImageCrop";
+    void imageAlphaCrop(copy ptr<Image> image, copy float32 threshold) as "ImageAlphaCrop";
+    void imageAlphaClear(copy ptr<Image> image, copy Color color, copy float32 threshold) as "ImageAlphaClear";
+    void imageAlphaMask(copy ptr<Image> image, copy Image alphaMask) as "ImageAlphaMask";
+    void imageAlphaPremultiply(copy ptr<Image> image) as "ImageAlphaPremultiply";
+    void imageBlurGaussian(copy ptr<Image> image, copy int32 blurSize) as "ImageBlurGaussian";
+    void imageKernelConvolution(copy ptr<Image> image, copy ptr<float32> kernel, copy int32 kernelSize) as "ImageKernelConvolution";
+    void imageResize(copy ptr<Image> image, copy int32 newWidth, copy int32 newHeight) as "ImageResize";
+    void imageResizeNN(copy ptr<Image> image, copy int32 newWidth, copy int32 newHeight) as "ImageResizeNN";
+    void imageResizeCanvas(copy ptr<Image> image, copy int32 newWidth, copy int32 newHeight, copy int32 offsetX, copy int32 offsetY, copy Color fill) as "ImageResizeCanvas";
+    void imageMipmaps(copy ptr<Image> image) as "ImageMipmaps";
+    void imageDither(copy ptr<Image> image, copy int32 rBpp, copy int32 gBpp, copy int32 bBpp, copy int32 aBpp) as "ImageDither";
+    void imageFlipVertical(copy ptr<Image> image) as "ImageFlipVertical";
+    void imageFlipHorizontal(copy ptr<Image> image) as "ImageFlipHorizontal";
+    void imageRotate(copy ptr<Image> image, copy int32 degrees) as "ImageRotate";
+    void imageRotateCW(copy ptr<Image> image) as "ImageRotateCW";
+    void imageRotateCCW(copy ptr<Image> image) as "ImageRotateCCW";
+    void imageColorTint(copy ptr<Image> image, copy Color color) as "ImageColorTint";
+    void imageColorInvert(copy ptr<Image> image) as "ImageColorInvert";
+    void imageColorGrayscale(copy ptr<Image> image) as "ImageColorGrayscale";
+    void imageColorContrast(copy ptr<Image> image, copy int32 contrast) as "ImageColorContrast";
+    void imageColorBrightness(copy ptr<Image> image, copy int32 brightness) as "ImageColorBrightness";
+    void imageColorReplace(copy ptr<Image> image, copy Color color, copy Color replace) as "ImageColorReplace";
+    ptr<Color> loadImageColors(copy Image image) as "LoadImageColors";
+    ptr<Color> loadImagePalette(copy Image image, copy int32 maxPaletteSize, copy ptr<int32> colorCount) as "LoadImagePalette";
+    void unloadImageColors(copy ptr<Color> colors) as "UnloadImageColors";
+    void unloadImagePalette(copy ptr<Color> colors) as "UnloadImagePalette";
+    Rectangle getImageAlphaBorder(copy Image image, copy float32 threshold) as "GetImageAlphaBorder";
+    Color getImageColor(copy Image image, copy int32 x, copy int32 y) as "GetImageColor";
+    void imageClearBackground(copy ptr<Image> dst, copy Color color) as "ImageClearBackground";
+    void imageDrawPixel(copy ptr<Image> dst, copy int32 posX, copy int32 posY, copy Color color) as "ImageDrawPixel";
+    void imageDrawPixelV(copy ptr<Image> dst, copy Vector2 position, copy Color color) as "ImageDrawPixelV";
+    void imageDrawLine(copy ptr<Image> dst, copy int32 startPosX, copy int32 startPosY, copy int32 endPosX, copy int32 endPosY, copy Color color) as "ImageDrawLine";
+    void imageDrawLineV(copy ptr<Image> dst, copy Vector2 start, copy Vector2 end, copy Color color) as "ImageDrawLineV";
+    void imageDrawLineEx(copy ptr<Image> dst, copy Vector2 start, copy Vector2 end, copy int32 thick, copy Color color) as "ImageDrawLineEx";
+    void imageDrawLineStrip(copy ptr<Image> dst, copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "ImageDrawLineStrip";
+    void imageDrawTriangle(copy ptr<Image> dst, copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color color) as "ImageDrawTriangle";
+    void imageDrawTriangleGradient(copy ptr<Image> dst, copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color c1, copy Color c2, copy Color c3) as "ImageDrawTriangleGradient";
+    void imageDrawTriangleLines(copy ptr<Image> dst, copy Vector2 v1, copy Vector2 v2, copy Vector2 v3, copy Color color) as "ImageDrawTriangleLines";
+    void imageDrawTriangleFan(copy ptr<Image> dst, copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "ImageDrawTriangleFan";
+    void imageDrawTriangleStrip(copy ptr<Image> dst, copy ptr<Vector2> points, copy int32 pointCount, copy Color color) as "ImageDrawTriangleStrip";
+    void imageDrawRectangle(copy ptr<Image> dst, copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color color) as "ImageDrawRectangle";
+    void imageDrawRectangleV(copy ptr<Image> dst, copy Vector2 position, copy Vector2 size, copy Color color) as "ImageDrawRectangleV";
+    void imageDrawRectangleRec(copy ptr<Image> dst, copy Rectangle rec, copy Color color) as "ImageDrawRectangleRec";
+    void imageDrawRectanglePro(copy ptr<Image> dst, copy Rectangle rec, copy Vector2 origin, copy float32 rotation, copy Color color) as "ImageDrawRectanglePro";
+    void imageDrawRectangleLines(copy ptr<Image> dst, copy int32 posX, copy int32 posY, copy int32 width, copy int32 height, copy Color color) as "ImageDrawRectangleLines";
+    void imageDrawRectangleLinesEx(copy ptr<Image> dst, copy Rectangle rec, copy int32 thick, copy Color color) as "ImageDrawRectangleLinesEx";
+    void imageDrawRectangleGradientEx(copy ptr<Image> dst, copy Rectangle rec, copy Color col1, copy Color col2, copy Color col3, copy Color col4) as "ImageDrawRectangleGradientEx";
+    void imageDrawCircle(copy ptr<Image> dst, copy int32 centerX, copy int32 centerY, copy int32 radius, copy Color color) as "ImageDrawCircle";
+    void imageDrawCircleV(copy ptr<Image> dst, copy Vector2 center, copy int32 radius, copy Color color) as "ImageDrawCircleV";
+    void imageDrawCircleLines(copy ptr<Image> dst, copy int32 centerX, copy int32 centerY, copy int32 radius, copy Color color) as "ImageDrawCircleLines";
+    void imageDrawCircleLinesV(copy ptr<Image> dst, copy Vector2 center, copy int32 radius, copy Color color) as "ImageDrawCircleLinesV";
+    void imageDrawCircleGradient(copy ptr<Image> dst, copy Vector2 center, copy float32 radius, copy Color inner, copy Color outer) as "ImageDrawCircleGradient";
+    void imageDrawImage(copy ptr<Image> dst, copy Image src, copy int32 posX, copy int32 posY, copy Color tint) as "ImageDrawImage";
+    void imageDrawImageEx(copy ptr<Image> dst, copy Image src, copy Vector2 position, copy float32 rotation, copy float32 scale, copy Color tint) as "ImageDrawImageEx";
+    void imageDrawImageRec(copy ptr<Image> dst, copy Image src, copy Rectangle srcRec, copy Vector2 position, copy Color tint) as "ImageDrawImageRec";
+    void imageDrawImagePro(copy ptr<Image> dst, copy Image src, copy Rectangle srcRec, copy Rectangle dstRec, copy Vector2 origin, copy float32 rotation, copy Color tint) as "ImageDrawImagePro";
+    void imageDrawText(copy ptr<Image> dst, copy ptr<uint8> text, copy int32 posX, copy int32 posY, copy int32 fontSize, copy Color color) as "ImageDrawText";
+    void imageDrawTextEx(copy ptr<Image> dst, copy Font font, copy ptr<uint8> text, copy Vector2 position, copy float32 fontSize, copy float32 spacing, copy Color tint) as "ImageDrawTextEx";
+    void imageDrawTextPro(copy ptr<Image> dst, copy Font font, copy ptr<uint8> text, copy Vector2 position, copy Vector2 origin, copy float32 rotation, copy float32 fontSize, copy float32 spacing, copy Color tint) as "ImageDrawTextPro";
+    Texture2D loadTexture(copy ptr<uint8> fileName) as "LoadTexture";
+    Texture2D loadTextureFromImage(copy Image image) as "LoadTextureFromImage";
+    TextureCubemap loadTextureCubemap(copy Image image, copy int32 layout) as "LoadTextureCubemap";
+    RenderTexture2D loadRenderTexture(copy int32 width, copy int32 height) as "LoadRenderTexture";
+    RenderTexture2D loadRenderTextureEx(copy int32 width, copy int32 height, copy int32 format_) as "LoadRenderTextureEx";
+    bool isTextureValid(copy Texture2D texture) as "IsTextureValid";
+    void unloadTexture(copy Texture2D texture) as "UnloadTexture";
+    bool isRenderTextureValid(copy RenderTexture2D target) as "IsRenderTextureValid";
+    void unloadRenderTexture(copy RenderTexture2D target) as "UnloadRenderTexture";
+    void updateTexture(copy Texture2D texture, copy ptr<uint8> pixels) as "UpdateTexture";
+    void updateTextureRec(copy Texture2D texture, copy Rectangle rec, copy ptr<uint8> pixels) as "UpdateTextureRec";
+    void genTextureMipmaps(copy ptr<Texture2D> texture) as "GenTextureMipmaps";
+    void setTextureFilter(copy Texture2D texture, copy int32 filter) as "SetTextureFilter";
+    void setTextureWrap(copy Texture2D texture, copy int32 wrap) as "SetTextureWrap";
+    void drawTexture(copy Texture2D texture, copy int32 posX, copy int32 posY, copy Color tint) as "DrawTexture";
+    void drawTextureV(copy Texture2D texture, copy Vector2 position, copy Color tint) as "DrawTextureV";
+    void drawTextureEx(copy Texture2D texture, copy Vector2 position, copy float32 rotation, copy float32 scale, copy Color tint) as "DrawTextureEx";
+    void drawTextureRec(copy Texture2D texture, copy Rectangle rec, copy Vector2 position, copy Color tint) as "DrawTextureRec";
+    void drawTexturePro(copy Texture2D texture, copy Rectangle srcrec, copy Rectangle dstrec, copy Vector2 origin, copy float32 rotation, copy Color tint) as "DrawTexturePro";
+    void drawTextureNPatch(copy Texture2D texture, copy NPatchInfo nPatchInfo, copy Rectangle dstrec, copy Vector2 origin, copy float32 rotation, copy Color tint) as "DrawTextureNPatch";
+    bool colorIsEqual(copy Color col1, copy Color col2) as "ColorIsEqual";
+    Color fade(copy Color color, copy float32 alpha) as "Fade";
+    int32 colorToInt(copy Color color) as "ColorToInt";
+    Vector4 colorNormalize(copy Color color) as "ColorNormalize";
+    Color colorFromNormalized(copy Vector4 normalized) as "ColorFromNormalized";
+    Vector3 colorToHSV(copy Color color) as "ColorToHSV";
+    Color colorFromHSV(copy float32 hue, copy float32 saturation, copy float32 value) as "ColorFromHSV";
+    Color colorTint(copy Color color, copy Color tint) as "ColorTint";
+    Color colorBrightness(copy Color color, copy float32 factor) as "ColorBrightness";
+    Color colorContrast(copy Color color, copy float32 contrast) as "ColorContrast";
+    Color colorAlpha(copy Color color, copy float32 alpha) as "ColorAlpha";
+    Color colorAlphaBlend(copy Color dst, copy Color src, copy Color tint) as "ColorAlphaBlend";
+    Color colorLerp(copy Color color1, copy Color color2, copy float32 factor) as "ColorLerp";
+    Color getColor(copy uint32 hexValue) as "GetColor";
+    Color getPixelColor(copy ptr<uint8> srcPtr, copy int32 format_) as "GetPixelColor";
+    void setPixelColor(copy ptr<uint8> dstPtr, copy Color color, copy int32 format_) as "SetPixelColor";
+    int32 getPixelDataSize(copy int32 width, copy int32 height, copy int32 format_) as "GetPixelDataSize";
+    Font getFontDefault() as "GetFontDefault";
+    Font loadFont(copy ptr<uint8> fileName) as "LoadFont";
+    Font loadFontEx(copy ptr<uint8> fileName, copy int32 fontSize, copy ptr<int32> codepoints, copy int32 codepointCount) as "LoadFontEx";
+    Font loadFontFromImage(copy Image image, copy Color key, copy int32 firstChar) as "LoadFontFromImage";
+    Font loadFontFromMemory(copy ptr<uint8> fileType, copy ptr<uint8> fileData, copy int32 dataSize, copy int32 fontSize, copy ptr<int32> codepoints, copy int32 codepointCount) as "LoadFontFromMemory";
+    bool isFontValid(copy Font font) as "IsFontValid";
+    ptr<GlyphInfo> loadFontData(copy ptr<uint8> fileData, copy int32 dataSize, copy int32 fontSize, copy ptr<int32> codepoints, copy int32 codepointCount, copy int32 type_, copy ptr<int32> glyphCount) as "LoadFontData";
+    Image genImageFontAtlas(copy ptr<GlyphInfo> glyphs, copy ptr<ptr<Rectangle>> glyphRecs, copy int32 glyphCount, copy int32 fontSize, copy int32 padding, copy int32 packMethod) as "GenImageFontAtlas";
+    void unloadFontData(copy ptr<GlyphInfo> glyphs, copy int32 glyphCount) as "UnloadFontData";
+    void unloadFont(copy Font font) as "UnloadFont";
+    bool exportFontAsCode(copy Font font, copy ptr<uint8> fileName) as "ExportFontAsCode";
+    void drawFPS(copy int32 posX, copy int32 posY) as "DrawFPS";
+    void drawText(copy ptr<uint8> text, copy int32 posX, copy int32 posY, copy int32 fontSize, copy Color color) as "DrawText";
+    void drawTextEx(copy Font font, copy ptr<uint8> text, copy Vector2 position, copy float32 fontSize, copy float32 spacing, copy Color tint) as "DrawTextEx";
+    void drawTextPro(copy Font font, copy ptr<uint8> text, copy Vector2 position, copy Vector2 origin, copy float32 rotation, copy float32 fontSize, copy float32 spacing, copy Color tint) as "DrawTextPro";
+    void drawTextCodepoint(copy Font font, copy int32 codepoint, copy Vector2 position, copy float32 fontSize, copy Color tint) as "DrawTextCodepoint";
+    void drawTextCodepoints(copy Font font, copy ptr<int32> codepoints, copy int32 codepointCount, copy Vector2 position, copy float32 fontSize, copy float32 spacing, copy Color tint) as "DrawTextCodepoints";
+    void setTextLineSpacing(copy int32 spacing) as "SetTextLineSpacing";
+    int32 measureText(copy ptr<uint8> text, copy int32 fontSize) as "MeasureText";
+    Vector2 measureTextEx(copy Font font, copy ptr<uint8> text, copy float32 fontSize, copy float32 spacing) as "MeasureTextEx";
+    Vector2 measureTextCodepoints(copy Font font, copy ptr<int32> codepoints, copy int32 length, copy float32 fontSize, copy float32 spacing) as "MeasureTextCodepoints";
+    int32 getGlyphIndex(copy Font font, copy int32 codepoint) as "GetGlyphIndex";
+    GlyphInfo getGlyphInfo(copy Font font, copy int32 codepoint) as "GetGlyphInfo";
+    Rectangle getGlyphAtlasRec(copy Font font, copy int32 codepoint) as "GetGlyphAtlasRec";
+    ptr<uint8> loadUTF8(copy ptr<int32> codepoints, copy int32 length) as "LoadUTF8";
+    void unloadUTF8(copy ptr<uint8> text) as "UnloadUTF8";
+    ptr<int32> loadCodepoints(copy ptr<uint8> text, copy ptr<int32> count) as "LoadCodepoints";
+    void unloadCodepoints(copy ptr<int32> codepoints) as "UnloadCodepoints";
+    int32 getCodepointCount(copy ptr<uint8> text) as "GetCodepointCount";
+    int32 getCodepoint(copy ptr<uint8> text, copy ptr<int32> codepointSize) as "GetCodepoint";
+    int32 getCodepointNext(copy ptr<uint8> text, copy ptr<int32> codepointSize) as "GetCodepointNext";
+    int32 getCodepointPrevious(copy ptr<uint8> text, copy ptr<int32> codepointSize) as "GetCodepointPrevious";
+    ptr<uint8> codepointToUTF8(copy int32 codepoint, copy ptr<int32> utf8Size) as "CodepointToUTF8";
+    ptr<ptr<uint8>> loadTextLines(copy ptr<uint8> text, copy ptr<int32> count) as "LoadTextLines";
+    void unloadTextLines(copy ptr<ptr<uint8>> text, copy int32 lineCount) as "UnloadTextLines";
+    int32 textCopy(copy ptr<uint8> dst, copy ptr<uint8> src) as "TextCopy";
+    bool textIsEqual(copy ptr<uint8> text1, copy ptr<uint8> text2) as "TextIsEqual";
+    uint32 textLength(copy ptr<uint8> text) as "TextLength";
+    ptr<uint8> textFormat(copy ptr<uint8> text, ...) as "TextFormat";
+    ptr<uint8> textSubtext(copy ptr<uint8> text, copy int32 position, copy int32 length) as "TextSubtext";
+    ptr<uint8> textRemoveSpaces(copy ptr<uint8> text) as "TextRemoveSpaces";
+    ptr<uint8> getTextBetween(copy ptr<uint8> text, copy ptr<uint8> begin, copy ptr<uint8> end) as "GetTextBetween";
+    ptr<uint8> textReplace(copy ptr<uint8> text, copy ptr<uint8> search, copy ptr<uint8> replacement) as "TextReplace";
+    ptr<uint8> textReplaceAlloc(copy ptr<uint8> text, copy ptr<uint8> search, copy ptr<uint8> replacement) as "TextReplaceAlloc";
+    ptr<uint8> textReplaceBetween(copy ptr<uint8> text, copy ptr<uint8> begin, copy ptr<uint8> end, copy ptr<uint8> replacement) as "TextReplaceBetween";
+    ptr<uint8> textReplaceBetweenAlloc(copy ptr<uint8> text, copy ptr<uint8> begin, copy ptr<uint8> end, copy ptr<uint8> replacement) as "TextReplaceBetweenAlloc";
+    ptr<uint8> textInsert(copy ptr<uint8> text, copy ptr<uint8> insert, copy int32 position) as "TextInsert";
+    ptr<uint8> textInsertAlloc(copy ptr<uint8> text, copy ptr<uint8> insert, copy int32 position) as "TextInsertAlloc";
+    ptr<uint8> textJoin(copy ptr<ptr<uint8>> textList, copy int32 count, copy ptr<uint8> delimiter) as "TextJoin";
+    ptr<ptr<uint8>> textSplit(copy ptr<uint8> text, copy int8 delimiter, copy ptr<int32> count) as "TextSplit";
+    void textAppend(copy ptr<uint8> text, copy ptr<uint8> append, copy ptr<int32> position) as "TextAppend";
+    int32 textFindIndex(copy ptr<uint8> text, copy ptr<uint8> search) as "TextFindIndex";
+    ptr<uint8> textToUpper(copy ptr<uint8> text) as "TextToUpper";
+    ptr<uint8> textToLower(copy ptr<uint8> text) as "TextToLower";
+    ptr<uint8> textToPascal(copy ptr<uint8> text) as "TextToPascal";
+    ptr<uint8> textToSnake(copy ptr<uint8> text) as "TextToSnake";
+    ptr<uint8> textToCamel(copy ptr<uint8> text) as "TextToCamel";
+    int32 textToInteger(copy ptr<uint8> text) as "TextToInteger";
+    float32 textToFloat(copy ptr<uint8> text) as "TextToFloat";
+    void drawLine3D(copy Vector3 startPos, copy Vector3 endPos, copy Color color) as "DrawLine3D";
+    void drawPoint3D(copy Vector3 position, copy Color color) as "DrawPoint3D";
+    void drawCircle3D(copy Vector3 center, copy float32 radius, copy Vector3 rotationAxis, copy float32 rotationAngle, copy Color color) as "DrawCircle3D";
+    void drawTriangle3D(copy Vector3 v1, copy Vector3 v2, copy Vector3 v3, copy Color color) as "DrawTriangle3D";
+    void drawTriangleStrip3D(copy ptr<Vector3> points, copy int32 pointCount, copy Color color) as "DrawTriangleStrip3D";
+    void drawCube(copy Vector3 position, copy float32 width, copy float32 height, copy float32 length, copy Color color) as "DrawCube";
+    void drawCubeV(copy Vector3 position, copy Vector3 size, copy Color color) as "DrawCubeV";
+    void drawCubeWires(copy Vector3 position, copy float32 width, copy float32 height, copy float32 length, copy Color color) as "DrawCubeWires";
+    void drawCubeWiresV(copy Vector3 position, copy Vector3 size, copy Color color) as "DrawCubeWiresV";
+    void drawSphere(copy Vector3 centerPos, copy float32 radius, copy Color color) as "DrawSphere";
+    void drawSphereEx(copy Vector3 centerPos, copy float32 radius, copy int32 rings, copy int32 slices, copy Color color) as "DrawSphereEx";
+    void drawSphereWires(copy Vector3 centerPos, copy float32 radius, copy int32 rings, copy int32 slices, copy Color color) as "DrawSphereWires";
+    void drawCylinder(copy Vector3 position, copy float32 radiusTop, copy float32 radiusBottom, copy float32 height, copy int32 sides, copy Color color) as "DrawCylinder";
+    void drawCylinderEx(copy Vector3 startPos, copy Vector3 endPos, copy float32 startRadius, copy float32 endRadius, copy int32 sides, copy Color color) as "DrawCylinderEx";
+    void drawCylinderWires(copy Vector3 position, copy float32 radiusTop, copy float32 radiusBottom, copy float32 height, copy int32 sides, copy Color color) as "DrawCylinderWires";
+    void drawCylinderWiresEx(copy Vector3 startPos, copy Vector3 endPos, copy float32 startRadius, copy float32 endRadius, copy int32 sides, copy Color color) as "DrawCylinderWiresEx";
+    void drawCapsule(copy Vector3 startPos, copy Vector3 endPos, copy float32 radius, copy int32 rings, copy int32 slices, copy Color color) as "DrawCapsule";
+    void drawCapsuleWires(copy Vector3 startPos, copy Vector3 endPos, copy float32 radius, copy int32 rings, copy int32 slices, copy Color color) as "DrawCapsuleWires";
+    void drawPlane(copy Vector3 centerPos, copy Vector2 size, copy Color color) as "DrawPlane";
+    void drawRay(copy Ray ray, copy Color color) as "DrawRay";
+    void drawGrid(copy int32 slices, copy float32 spacing) as "DrawGrid";
+    Model loadModel(copy ptr<uint8> fileName) as "LoadModel";
+    Model loadModelFromMesh(copy Mesh mesh) as "LoadModelFromMesh";
+    bool isModelValid(copy Model model) as "IsModelValid";
+    void unloadModel(copy Model model) as "UnloadModel";
+    BoundingBox getModelBoundingBox(copy Model model) as "GetModelBoundingBox";
+    void drawModel(copy Model model, copy Vector3 position, copy float32 scale, copy Color tint) as "DrawModel";
+    void drawModelEx(copy Model model, copy Vector3 position, copy Vector3 rotationAxis, copy float32 rotationAngle, copy Vector3 scale, copy Color tint) as "DrawModelEx";
+    void drawModelWires(copy Model model, copy Vector3 position, copy float32 scale, copy Color tint) as "DrawModelWires";
+    void drawModelWiresEx(copy Model model, copy Vector3 position, copy Vector3 rotationAxis, copy float32 rotationAngle, copy Vector3 scale, copy Color tint) as "DrawModelWiresEx";
+    void drawBoundingBox(copy BoundingBox box, copy Color color) as "DrawBoundingBox";
+    void drawBillboard(copy Camera camera, copy Texture2D texture, copy Vector3 position, copy float32 scale, copy Color tint) as "DrawBillboard";
+    void drawBillboardRec(copy Camera camera, copy Texture2D texture, copy Rectangle rec, copy Vector3 position, copy Vector2 size, copy Color tint) as "DrawBillboardRec";
+    void drawBillboardPro(copy Camera camera, copy Texture2D texture, copy Rectangle rec, copy Vector3 position, copy Vector3 up, copy Vector2 size, copy Vector2 origin, copy float32 rotation, copy Color tint) as "DrawBillboardPro";
+    void uploadMesh(copy ptr<Mesh> mesh, copy bool dynamic_) as "UploadMesh";
+    void updateMeshBuffer(copy Mesh mesh, copy int32 index, copy ptr<uint8> data, copy int32 dataSize, copy int32 offset) as "UpdateMeshBuffer";
+    void unloadMesh(copy Mesh mesh) as "UnloadMesh";
+    void drawMesh(copy Mesh mesh, copy Material material, copy Matrix transform) as "DrawMesh";
+    void drawMeshInstanced(copy Mesh mesh, copy Material material, copy ptr<Matrix> transforms, copy int32 instances) as "DrawMeshInstanced";
+    BoundingBox getMeshBoundingBox(copy Mesh mesh) as "GetMeshBoundingBox";
+    void genMeshTangents(copy ptr<Mesh> mesh) as "GenMeshTangents";
+    bool exportMesh(copy Mesh mesh, copy ptr<uint8> fileName) as "ExportMesh";
+    bool exportMeshAsCode(copy Mesh mesh, copy ptr<uint8> fileName) as "ExportMeshAsCode";
+    Mesh genMeshPoly(copy int32 sides, copy float32 radius) as "GenMeshPoly";
+    Mesh genMeshPlane(copy float32 width, copy float32 length, copy int32 resX, copy int32 resZ) as "GenMeshPlane";
+    Mesh genMeshCube(copy float32 width, copy float32 height, copy float32 length) as "GenMeshCube";
+    Mesh genMeshSphere(copy float32 radius, copy int32 rings, copy int32 slices) as "GenMeshSphere";
+    Mesh genMeshHemiSphere(copy float32 radius, copy int32 rings, copy int32 slices) as "GenMeshHemiSphere";
+    Mesh genMeshCylinder(copy float32 radius, copy float32 height, copy int32 slices) as "GenMeshCylinder";
+    Mesh genMeshCone(copy float32 radius, copy float32 height, copy int32 slices) as "GenMeshCone";
+    Mesh genMeshTorus(copy float32 radius, copy float32 size, copy int32 radSeg, copy int32 sides) as "GenMeshTorus";
+    Mesh genMeshKnot(copy float32 radius, copy float32 size, copy int32 radSeg, copy int32 sides) as "GenMeshKnot";
+    Mesh genMeshHeightmap(copy Image heightmap, copy Vector3 size) as "GenMeshHeightmap";
+    Mesh genMeshCubicmap(copy Image cubicmap, copy Vector3 cubeSize) as "GenMeshCubicmap";
+    ptr<Material> loadMaterials(copy ptr<uint8> fileName, copy ptr<int32> materialCount) as "LoadMaterials";
+    Material loadMaterialDefault() as "LoadMaterialDefault";
+    bool isMaterialValid(copy Material material) as "IsMaterialValid";
+    void unloadMaterial(copy Material material) as "UnloadMaterial";
+    void setMaterialTexture(copy ptr<Material> material, copy int32 mapType, copy Texture2D texture) as "SetMaterialTexture";
+    void setModelMeshMaterial(copy ptr<Model> model, copy int32 meshId, copy int32 materialId) as "SetModelMeshMaterial";
+    ptr<ModelAnimation> loadModelAnimations(copy ptr<uint8> fileName, copy ptr<int32> animCount) as "LoadModelAnimations";
+    void updateModelAnimation(copy Model model, copy ModelAnimation anim, copy float32 frame) as "UpdateModelAnimation";
+    void updateModelAnimationEx(copy Model model, copy ModelAnimation animA, copy float32 frameA, copy ModelAnimation animB, copy float32 frameB, copy float32 blend) as "UpdateModelAnimationEx";
+    void unloadModelAnimations(copy ptr<ModelAnimation> animations, copy int32 animCount) as "UnloadModelAnimations";
+    bool isModelAnimationValid(copy Model model, copy ModelAnimation anim) as "IsModelAnimationValid";
+    bool checkCollisionSpheres(copy Vector3 center1, copy float32 radius1, copy Vector3 center2, copy float32 radius2) as "CheckCollisionSpheres";
+    bool checkCollisionBoxes(copy BoundingBox box1, copy BoundingBox box2) as "CheckCollisionBoxes";
+    bool checkCollisionBoxSphere(copy BoundingBox box, copy Vector3 center, copy float32 radius) as "CheckCollisionBoxSphere";
+    RayCollision getRayCollisionSphere(copy Ray ray, copy Vector3 center, copy float32 radius) as "GetRayCollisionSphere";
+    RayCollision getRayCollisionBox(copy Ray ray, copy BoundingBox box) as "GetRayCollisionBox";
+    RayCollision getRayCollisionMesh(copy Ray ray, copy Mesh mesh, copy Matrix transform) as "GetRayCollisionMesh";
+    RayCollision getRayCollisionTriangle(copy Ray ray, copy Vector3 p1, copy Vector3 p2, copy Vector3 p3) as "GetRayCollisionTriangle";
+    RayCollision getRayCollisionQuad(copy Ray ray, copy Vector3 p1, copy Vector3 p2, copy Vector3 p3, copy Vector3 p4) as "GetRayCollisionQuad";
+    void initAudioDevice() as "InitAudioDevice";
+    void closeAudioDevice() as "CloseAudioDevice";
+    bool isAudioDeviceReady() as "IsAudioDeviceReady";
+    void setMasterVolume(copy float32 volume) as "SetMasterVolume";
+    float32 getMasterVolume() as "GetMasterVolume";
+    Wave loadWave(copy ptr<uint8> fileName) as "LoadWave";
+    Wave loadWaveFromMemory(copy ptr<uint8> fileType, copy ptr<uint8> fileData, copy int32 dataSize) as "LoadWaveFromMemory";
+    bool isWaveValid(copy Wave wave) as "IsWaveValid";
+    Sound loadSound(copy ptr<uint8> fileName) as "LoadSound";
+    Sound loadSoundFromWave(copy Wave wave) as "LoadSoundFromWave";
+    Sound loadSoundAlias(copy Sound source) as "LoadSoundAlias";
+    bool isSoundValid(copy Sound sound) as "IsSoundValid";
+    void updateSound(copy Sound sound, copy ptr<uint8> data, copy int32 frameCount) as "UpdateSound";
+    void unloadWave(copy Wave wave) as "UnloadWave";
+    void unloadSound(copy Sound sound) as "UnloadSound";
+    void unloadSoundAlias(copy Sound alias) as "UnloadSoundAlias";
+    bool exportWave(copy Wave wave, copy ptr<uint8> fileName) as "ExportWave";
+    bool exportWaveAsCode(copy Wave wave, copy ptr<uint8> fileName) as "ExportWaveAsCode";
+    void playSound(copy Sound sound) as "PlaySound";
+    void stopSound(copy Sound sound) as "StopSound";
+    void pauseSound(copy Sound sound) as "PauseSound";
+    void resumeSound(copy Sound sound) as "ResumeSound";
+    bool isSoundPlaying(copy Sound sound) as "IsSoundPlaying";
+    void setSoundVolume(copy Sound sound, copy float32 volume) as "SetSoundVolume";
+    void setSoundPitch(copy Sound sound, copy float32 pitch) as "SetSoundPitch";
+    void setSoundPan(copy Sound sound, copy float32 pan) as "SetSoundPan";
+    Wave waveCopy(copy Wave wave) as "WaveCopy";
+    void waveCrop(copy ptr<Wave> wave, copy int32 initFrame, copy int32 finalFrame) as "WaveCrop";
+    void waveFormat(copy ptr<Wave> wave, copy int32 sampleRate, copy int32 sampleSize, copy int32 channels) as "WaveFormat";
+    ptr<float32> loadWaveSamples(copy Wave wave) as "LoadWaveSamples";
+    void unloadWaveSamples(copy ptr<float32> samples) as "UnloadWaveSamples";
+    Music loadMusicStream(copy ptr<uint8> fileName) as "LoadMusicStream";
+    Music loadMusicStreamFromMemory(copy ptr<uint8> fileType, copy ptr<uint8> data, copy int32 dataSize) as "LoadMusicStreamFromMemory";
+    bool isMusicValid(copy Music music) as "IsMusicValid";
+    void unloadMusicStream(copy Music music) as "UnloadMusicStream";
+    void playMusicStream(copy Music music) as "PlayMusicStream";
+    bool isMusicStreamPlaying(copy Music music) as "IsMusicStreamPlaying";
+    void updateMusicStream(copy Music music) as "UpdateMusicStream";
+    void stopMusicStream(copy Music music) as "StopMusicStream";
+    void pauseMusicStream(copy Music music) as "PauseMusicStream";
+    void resumeMusicStream(copy Music music) as "ResumeMusicStream";
+    void seekMusicStream(copy Music music, copy float32 position) as "SeekMusicStream";
+    void setMusicVolume(copy Music music, copy float32 volume) as "SetMusicVolume";
+    void setMusicPitch(copy Music music, copy float32 pitch) as "SetMusicPitch";
+    void setMusicPan(copy Music music, copy float32 pan) as "SetMusicPan";
+    float32 getMusicTimeLength(copy Music music) as "GetMusicTimeLength";
+    float32 getMusicTimePlayed(copy Music music) as "GetMusicTimePlayed";
+    AudioStream loadAudioStream(copy uint32 sampleRate, copy uint32 sampleSize, copy uint32 channels) as "LoadAudioStream";
+    bool isAudioStreamValid(copy AudioStream stream) as "IsAudioStreamValid";
+    void unloadAudioStream(copy AudioStream stream) as "UnloadAudioStream";
+    void updateAudioStream(copy AudioStream stream, copy ptr<uint8> data, copy int32 frameCount) as "UpdateAudioStream";
+    bool isAudioStreamProcessed(copy AudioStream stream) as "IsAudioStreamProcessed";
+    void playAudioStream(copy AudioStream stream) as "PlayAudioStream";
+    void pauseAudioStream(copy AudioStream stream) as "PauseAudioStream";
+    void resumeAudioStream(copy AudioStream stream) as "ResumeAudioStream";
+    bool isAudioStreamPlaying(copy AudioStream stream) as "IsAudioStreamPlaying";
+    void stopAudioStream(copy AudioStream stream) as "StopAudioStream";
+    void setAudioStreamVolume(copy AudioStream stream, copy float32 volume) as "SetAudioStreamVolume";
+    void setAudioStreamPitch(copy AudioStream stream, copy float32 pitch) as "SetAudioStreamPitch";
+    void setAudioStreamPan(copy AudioStream stream, copy float32 pan) as "SetAudioStreamPan";
+    void setAudioStreamBufferSizeDefault(copy int32 size) as "SetAudioStreamBufferSizeDefault";
+    void setAudioStreamCallback(copy AudioStream stream, copy AudioCallback callback) as "SetAudioStreamCallback";
+    void attachAudioStreamProcessor(copy AudioStream stream, copy AudioCallback processor) as "AttachAudioStreamProcessor";
+    void detachAudioStreamProcessor(copy AudioStream stream, copy AudioCallback processor) as "DetachAudioStreamProcessor";
+    void attachAudioMixedProcessor(copy AudioCallback processor) as "AttachAudioMixedProcessor";
+    void detachAudioMixedProcessor(copy AudioCallback processor) as "DetachAudioMixedProcessor";
+}
+
+// ----- left out -----
+//
+// Macros that take arguments:
+//   RL_MALLOC RL_CALLOC RL_REALLOC RL_FREE CLITERAL
+//
+// Macros whose values are no number and no text:
+//   LIGHTGRAY GRAY DARKGRAY YELLOW GOLD ORANGE PINK RED MAROON GREEN LIME DARKGREEN
+//   SKYBLUE BLUE DARKBLUE PURPLE VIOLET DARKPURPLE BEIGE BROWN DARKBROWN WHITE BLACK
+//   BLANK MAGENTA RAYWHITE

@@ -1,0 +1,43 @@
+// A ball that bounces in a window. It ends after two seconds, on Escape, or when the
+// window is closed.
+
+import std::io;
+import std::string;
+import raylib;
+
+int main() {
+    mut Window window = switch by new Window(640, 480, "hkl and raylib") {
+        ok opened => opened,
+        error failed => {
+            println(ref format "raylib failed: {failed.message}");
+            return 1;
+        },
+    };
+    (ref window).set_target_fps(60);
+    println(ref format "raylib {version()}");
+
+    mut Vector2 ball = new Vector2(100.0, 80.0);
+    mut Vector2 speed = new Vector2(240.0, 180.0);
+    float32 radius = 24.0;
+    mut int clicks = 0;
+    while !(ref window).should_close() && (ref window).time() < 2.0 {
+        float32 step = (ref window).frame_time();
+        float32 width = (ref window).width() as float32;
+        float32 height = (ref window).height() as float32;
+        if (ref window).is_mouse_button_pressed(MouseButton::Left) {
+            clicks += 1;
+        }
+        ball.x += speed.x * step;
+        ball.y += speed.y * step;
+        if ball.x < radius || ball.x > width - radius { speed.x = -speed.x; }
+        if ball.y < radius || ball.y > height - radius { speed.y = -speed.y; }
+
+        Drawing frame = (borrow window).begin_drawing();
+        (ref frame).clear(Color::ray_white());
+        (ref frame).rectangle(new Rectangle(0.0, height - 20.0, copy width, 20.0), Color::dark_gray());
+        (ref frame).circle(copy ball, copy radius, Color::maroon());
+        (ref frame).text(ref format "clicks: {clicks}", 10, 10, 20, Color::dark_blue());
+        (ref frame).fps(10, 40);
+    }
+    return 0;
+}

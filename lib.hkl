@@ -1,0 +1,328 @@
+// The package `raylib`: the safe layer over raylib, what programs use.
+//
+// It is written by hand. The C declarations are in raw.hkl, which `hklc bind` made
+// from raylib.h; their calls need `unsafe`. raylib keeps one window for the whole
+// program, so here a `Window` owns it from `InitWindow` to `CloseWindow`, and there
+// is one at a time. Drawing happens in a `Drawing`, which `begin_drawing` starts and
+// whose end, when it dies, is `EndDrawing`: a frame cannot be left open. The
+// structs of raylib that are plain values, `Color`, `Vector2` and `Rectangle`, are
+// passed on as they are.
+
+import std::string;
+import std::sync;
+import raw;
+public import raw::{Color, Vector2, Rectangle};
+
+// ----- errors -----
+
+// What went wrong.
+public type RaylibError {
+    public String message;
+}
+
+// ----- colors -----
+
+// The colors raylib names (`LIGHTGRAY`, `RAYWHITE`, ...), which its header has as
+// macros.
+extend Color {
+    public Color light_gray() { return new Color(200, 200, 200, 255); }
+    public Color gray() { return new Color(130, 130, 130, 255); }
+    public Color dark_gray() { return new Color(80, 80, 80, 255); }
+    public Color yellow() { return new Color(253, 249, 0, 255); }
+    public Color gold() { return new Color(255, 203, 0, 255); }
+    public Color orange() { return new Color(255, 161, 0, 255); }
+    public Color pink() { return new Color(255, 109, 194, 255); }
+    public Color red() { return new Color(230, 41, 55, 255); }
+    public Color maroon() { return new Color(190, 33, 55, 255); }
+    public Color green() { return new Color(0, 228, 48, 255); }
+    public Color lime() { return new Color(0, 158, 47, 255); }
+    public Color dark_green() { return new Color(0, 117, 44, 255); }
+    public Color sky_blue() { return new Color(102, 191, 255, 255); }
+    public Color blue() { return new Color(0, 121, 241, 255); }
+    public Color dark_blue() { return new Color(0, 82, 172, 255); }
+    public Color purple() { return new Color(200, 122, 255, 255); }
+    public Color violet() { return new Color(135, 60, 190, 255); }
+    public Color dark_purple() { return new Color(112, 31, 126, 255); }
+    public Color beige() { return new Color(211, 176, 131, 255); }
+    public Color brown() { return new Color(127, 106, 79, 255); }
+    public Color dark_brown() { return new Color(76, 63, 47, 255); }
+    public Color white() { return new Color(255, 255, 255, 255); }
+    public Color black() { return new Color(0, 0, 0, 255); }
+    // Fully transparent.
+    public Color blank() { return new Color(0, 0, 0, 0); }
+    public Color magenta() { return new Color(255, 0, 255, 255); }
+    public Color ray_white() { return new Color(245, 245, 245, 255); }
+}
+
+// ----- input -----
+
+// A key of the keyboard, by where it is on a US keyboard (raylib's `KeyboardKey`).
+// A key that is not named here is a `Key` too, equal to none of these, and
+// `as int32` gives its number.
+public enum Key: int32 {
+    Null = 0,
+    Apostrophe = 39,
+    Comma = 44,
+    Minus = 45,
+    Period = 46,
+    Slash = 47,
+    Digit0 = 48, Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9,
+    Semicolon = 59,
+    Equal = 61,
+    A = 65, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
+    Space = 32,
+    Escape = 256,
+    Enter = 257,
+    Tab = 258,
+    Backspace = 259,
+    Insert = 260,
+    Delete = 261,
+    Right = 262,
+    Left = 263,
+    Down = 264,
+    Up = 265,
+    PageUp = 266,
+    PageDown = 267,
+    Home = 268,
+    End = 269,
+    F1 = 290, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
+    LeftShift = 340,
+    LeftControl = 341,
+    LeftAlt = 342,
+    RightShift = 344,
+    RightControl = 345,
+    RightAlt = 346,
+}
+
+public enum MouseButton: int32 {
+    Left = 0,
+    Right = 1,
+    Middle = 2,
+    Side = 3,
+    Extra = 4,
+    Forward = 5,
+    Back = 6,
+}
+
+// ----- the window -----
+
+// Whether a `Window` is alive. raylib has one window in a program.
+AtomicBool window_open = new AtomicBool(false);
+
+// The window of the program, with what raylib keeps for it: the screen, the input,
+// the clock. It stays on the thread that made it, where its graphics context is.
+public type Window {
+    // Keeps the value on its thread: a `ptr` is neither sent nor shared.
+    ptr<uint8> one_thread;
+}
+
+extend Window {
+    // Opens the window, `width` by `height` pixels. Fails while another `Window` is
+    // alive, or when raylib could not open it.
+    public Window!RaylibError new(copy int32 width, copy int32 height, ref str title) {
+        if !(ref window_open).replace(false, true) {
+            return new RaylibError(new String("a window is open already: raylib has one window at a time"));
+        }
+        ptr<uint8> text = unsafe { hkl_c_string(ref title); };
+        unsafe { initWindow(copy width, copy height, copy text); }
+        unsafe { hkl_c_string_free(copy text); }
+        if !unsafe { isWindowReady(); } {
+            // raylib gave up before it had anything to close.
+            (ref window_open).set(false);
+            return new RaylibError(new String("raylib could not open the window: its log says why"));
+        }
+        return Window { one_thread = null<uint8>; };
+    }
+
+    // Whether the user asked to close the window, with its close button or the exit
+    // key (Escape, unless `set_exit_key` says another).
+    public bool should_close(ref self) {
+        return unsafe { windowShouldClose(); };
+    }
+
+    // The key that closes the window; `Key::Null` for none.
+    public void set_exit_key(ref self, copy Key key) {
+        unsafe { setExitKey(key as int32); }
+    }
+
+    public void set_title(ref self, ref str title) {
+        ptr<uint8> text = unsafe { hkl_c_string(ref title); };
+        unsafe { setWindowTitle(copy text); }
+        unsafe { hkl_c_string_free(copy text); }
+    }
+
+    // The width of the screen the program draws on, in pixels.
+    public int32 width(ref self) {
+        return unsafe { getScreenWidth(); };
+    }
+
+    public int32 height(ref self) {
+        return unsafe { getScreenHeight(); };
+    }
+
+    // How many frames a second `Drawing` lets through at most: the end of a frame
+    // waits for the rest of its time.
+    public void set_target_fps(ref self, copy int32 fps) {
+        unsafe { setTargetFPS(copy fps); }
+    }
+
+    // The seconds the last frame took.
+    public float32 frame_time(ref self) {
+        return unsafe { getFrameTime(); };
+    }
+
+    // The seconds since the window opened.
+    public float64 time(ref self) {
+        return unsafe { getTime(); };
+    }
+
+    // The frames of the last second.
+    public int32 fps(ref self) {
+        return unsafe { getFPS(); };
+    }
+
+    // Whether `key` is held now.
+    public bool is_key_down(ref self, copy Key key) {
+        return unsafe { isKeyDown(key as int32); };
+    }
+
+    // Whether `key` went down in this frame.
+    public bool is_key_pressed(ref self, copy Key key) {
+        return unsafe { isKeyPressed(key as int32); };
+    }
+
+    // Whether `key` went up in this frame.
+    public bool is_key_released(ref self, copy Key key) {
+        return unsafe { isKeyReleased(key as int32); };
+    }
+
+    // The keys pressed in this frame, one by one, the oldest first; `none` when none
+    // is left.
+    public Key? next_key_pressed(ref self) {
+        int32 code = unsafe { getKeyPressed(); };
+        if code == 0 {
+            return none;
+        }
+        // An enum with numbers holds any number of its type, also one that no
+        // variant has.
+        return unsafe { copy ((ref code) as ptr<Key>)[0]; };
+    }
+
+    public bool is_mouse_button_down(ref self, copy MouseButton button) {
+        return unsafe { isMouseButtonDown(button as int32); };
+    }
+
+    public bool is_mouse_button_pressed(ref self, copy MouseButton button) {
+        return unsafe { isMouseButtonPressed(button as int32); };
+    }
+
+    public bool is_mouse_button_released(ref self, copy MouseButton button) {
+        return unsafe { isMouseButtonReleased(button as int32); };
+    }
+
+    // Where the mouse is, in pixels from the top left corner.
+    public Vector2 mouse_position(ref self) {
+        return unsafe { getMousePosition(); };
+    }
+
+    // How far the wheel of the mouse turned in this frame.
+    public float32 mouse_wheel(ref self) {
+        return unsafe { getMouseWheelMove(); };
+    }
+
+    // Starts a frame. It ends, and is shown, when the `Drawing` dies; until then the
+    // window is borrowed by it, so the input of a frame is read before it.
+    public Drawing begin_drawing(borrow self) {
+        unsafe { beginDrawing(); }
+        return Drawing { window = borrow self; };
+    }
+}
+
+extend Window with Drop {
+    void drop(borrow self) {
+        unsafe { closeWindow(); }
+        (ref window_open).set(false);
+    }
+}
+
+// ----- drawing -----
+
+// A frame being drawn. When it dies the frame ends: raylib shows it, reads the
+// input for the next one and waits for the target frame rate.
+public type Drawing {
+    borrow Window window;
+}
+
+extend Drawing with Drop {
+    void drop(borrow self) {
+        unsafe { endDrawing(); }
+    }
+}
+
+extend Drawing {
+    // Fills the whole window with `color`.
+    public void clear(ref self, copy Color color) {
+        unsafe { clearBackground(copy color); }
+    }
+
+    public void pixel(ref self, copy Vector2 at, copy Color color) {
+        unsafe { drawPixelV(copy at, copy color); }
+    }
+
+    public void line(ref self, copy Vector2 start, copy Vector2 end, copy Color color) {
+        unsafe { drawLineV(copy start, copy end, copy color); }
+    }
+
+    // A line `thickness` pixels wide.
+    public void thick_line(ref self, copy Vector2 start, copy Vector2 end, copy float32 thickness, copy Color color) {
+        unsafe { drawLineEx(copy start, copy end, copy thickness, copy color); }
+    }
+
+    public void rectangle(ref self, copy Rectangle area, copy Color color) {
+        unsafe { drawRectangleRec(copy area, copy color); }
+    }
+
+    // The outline of `area`, `thickness` pixels wide.
+    public void rectangle_lines(ref self, copy Rectangle area, copy float32 thickness, copy Color color) {
+        unsafe { drawRectangleLinesEx(copy area, copy thickness, copy color); }
+    }
+
+    public void circle(ref self, copy Vector2 center, copy float32 radius, copy Color color) {
+        unsafe { drawCircleV(copy center, copy radius, copy color); }
+    }
+
+    public void circle_lines(ref self, copy Vector2 center, copy float32 radius, copy Color color) {
+        unsafe { drawCircleLinesV(copy center, copy radius, copy color); }
+    }
+
+    // A triangle; its corners go counterclockwise.
+    public void triangle(ref self, copy Vector2 first, copy Vector2 second, copy Vector2 third, copy Color color) {
+        unsafe { drawTriangle(copy first, copy second, copy third, copy color); }
+    }
+
+    // `text` in raylib's own font, `size` pixels high, with its top left corner at
+    // `x`, `y`.
+    public void text(ref self, ref str text, copy int32 x, copy int32 y, copy int32 size, copy Color color) {
+        ptr<uint8> copied = unsafe { hkl_c_string(ref text); };
+        unsafe { drawText(copy copied, copy x, copy y, copy size, copy color); }
+        unsafe { hkl_c_string_free(copy copied); }
+    }
+
+    // How wide `text` is in raylib's own font, `size` pixels high.
+    public int32 text_width(ref self, ref str text, copy int32 size) {
+        ptr<uint8> copied = unsafe { hkl_c_string(ref text); };
+        int32 width = unsafe { measureText(copy copied, copy size); };
+        unsafe { hkl_c_string_free(copy copied); }
+        return width;
+    }
+
+    // The frames of the last second, written at `x`, `y`.
+    public void fps(ref self, copy int32 x, copy int32 y) {
+        unsafe { drawFPS(copy x, copy y); }
+    }
+}
+
+// The version of raylib that the package binds, "6.2".
+public str version() {
+    return raylib_version;
+}
