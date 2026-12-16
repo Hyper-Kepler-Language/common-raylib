@@ -2,12 +2,14 @@
 // declares it. Written by `hklc bind`: do not change it, run the command again.
 // What programs use is the safe layer, lib.hkl, which is written by hand.
 //
-//   hklc bind ../raylib-src/raylib-6.2/src/raylib.h --link raylib --check
+//   hklc bind c/raylib.h -o . --target x86_64-pc-windows-msvc --check
 //
-// C compiler: clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1)
+// C compiler: clang version 20.1.8
 // Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
 // whether `char` has a sign, the type of an enum and the layout of structs differ
-// between systems, so another one gets raw.hkl made for it (`--target`).
+// between systems. So it is raw.windows-x64.hkl, the file of the module `raw` that
+// `import raw;` takes when a program is built for windows-x64; another target gets a
+// file made for it (`--target`).
 
 // ----- types -----
 
