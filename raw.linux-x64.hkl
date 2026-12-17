@@ -6,10 +6,9 @@
 //
 // C compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
 // Target: x86_64-unknown-linux-gnu. It is made for this target: the size of C's `long`,
-// whether `char` has a sign, the type of an enum and the layout of structs differ
-// between systems. So it is raw.linux-x64.hkl, the file of the module `raw` that
-// `import raw;` takes when a program is built for linux-x64; another target gets a file
-// made for it (`--target`).
+// whether `char` has a sign and the layout of structs differ between systems. So it is
+// raw.linux-x64.hkl, the file of the module `raw` that `import raw;` takes when a
+// program is built for linux-x64; another target gets a file made for it (`--target`).
 
 // ----- types -----
 
@@ -403,47 +402,89 @@ public type AutomationEventList {
 extend AutomationEventList with Zero {
 }
 
-public type ConfigFlags = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type ConfigFlags = int32;
 
-public type TraceLogLevel = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type TraceLogLevel = int32;
 
-public type KeyboardKey = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type KeyboardKey = int32;
 
-public type MouseButton = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type MouseButton = int32;
 
-public type MouseCursor = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type MouseCursor = int32;
 
-public type GamepadButton = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type GamepadButton = int32;
 
-public type GamepadAxis = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type GamepadAxis = int32;
 
-public type MaterialMapIndex = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type MaterialMapIndex = int32;
 
-public type ShaderLocationIndex = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type ShaderLocationIndex = int32;
 
-public type ShaderUniformDataType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type ShaderUniformDataType = int32;
 
-public type ShaderAttributeDataType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type ShaderAttributeDataType = int32;
 
-public type PixelFormat = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type PixelFormat = int32;
 
-public type TextureFilter = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type TextureFilter = int32;
 
-public type TextureWrap = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type TextureWrap = int32;
 
-public type CubemapLayout = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type CubemapLayout = int32;
 
-public type FontType = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type FontType = int32;
 
-public type BlendMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type BlendMode = int32;
 
-public type Gesture = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type Gesture = int32;
 
-public type CameraMode = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type CameraMode = int32;
 
-public type CameraProjection = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type CameraProjection = int32;
 
-public type NPatchLayout = uint32;
+// C leaves the sign of an enum to the compiler: `unsigned int` here. It is `int32`
+// on every system, and C gets the same bits.
+public type NPatchLayout = int32;
 
 public type Quaternion = Vector4;
 
